@@ -31,8 +31,6 @@ const moviesContainer = document.getElementById('movies-section');
 
 function generateCard(movie) {
 
-    console.log(movie);
-
     const movieCard = document.createElement("div");
     movieCard.classList.add("col-span-12", "sm:col-span-6", "md:col-span-3");
 
