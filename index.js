@@ -41,7 +41,7 @@ function generateCard(movie) {
     imageWrapper.classList.add("relative");
 
     const imageLink = document.createElement("a");
-    imageLink.href = "#";
+    imageLink.href = `./screens/movie_detail.html?id=${movie.id}`;
 
     const image = document.createElement("img");
     image.src = `https://image.tmdb.org/t/p/w1280${movie.poster_path}`;
@@ -58,31 +58,23 @@ function generateCard(movie) {
     const flexRow = document.createElement("div");
     flexRow.classList.add("flex", "flex-row", "mt-2", "gap-2");
 
-    const profileLink = document.createElement("a");
-    profileLink.href = "#";
+    const profileLink = document.createElement("div");
 
     const textWrapper = document.createElement("div");
     textWrapper.classList.add("flex", "flex-col");
 
-    const titleLink = document.createElement("a");
-    titleLink.href = "#";
+    const titleLink = document.createElement("div");
 
     const title = document.createElement("p");
     title.classList.add("text-gray-100", "text-sm", "font-semibold");
     title.textContent = `${movie.title}`;
     titleLink.appendChild(title);
 
-    const authorLink = document.createElement("p");
-    authorLink.classList.add("text-gray-400", "text-xs", "mt-2", "hover:text-gray-100");
-
-    authorLink.textContent = `${movie.overview}`;
-
     const viewsInfo = document.createElement("p");
     viewsInfo.classList.add("text-gray-400", "text-xs", "mt-1");
     viewsInfo.textContent = `${movie.vote_count} views`;
 
     textWrapper.appendChild(titleLink);
-    textWrapper.appendChild(authorLink);
     textWrapper.appendChild(viewsInfo);
 
     flexRow.appendChild(profileLink);
