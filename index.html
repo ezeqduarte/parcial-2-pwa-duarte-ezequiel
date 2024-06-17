@@ -8,13 +8,31 @@
     <title>Movie App</title>
   </head>
   <body class="bg-gray-900">
-    <main class="bg-gray-900">
-      <nav class="bg-white shadow dark:bg-gray-800">
+    <main
+      class="h-screen flex flex-col bg-gradient-to-r from-[#020D13] to-[#0F2A3B]"
+    >
+      <nav class="bg-white shadow dark:bg-gray-800 z-[2]">
         <div
           class="container flex items-center justify-center p-6 mx-auto text-gray-600 capitalize dark:text-gray-300"
           id="navbar"
         ></div>
       </nav>
+
+      <section
+        class="grow flex bg-gradient-to-r from-[#020D13] to-[#0F2A3B] justify-center"
+      >
+        <div class="absolute inset-0 z-[1]">
+          <img
+            class="h-full w-full object-cover object-center"
+            src="https://static.sweet.tv/images/posters/movies/0/no_banner.jpg"
+            alt=""
+          />
+        </div>
+        <div
+          id="movies-section"
+          class="grid p-5 grid-cols-12 gap-2 gap-y-4 z-[2] max-w-6xl"
+        ></div>
+      </section>
     </main>
     <script src="index.js"></script>
   </body>
