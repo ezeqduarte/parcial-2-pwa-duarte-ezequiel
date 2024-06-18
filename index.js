@@ -30,7 +30,7 @@ function generateURL(filter) {
 const moviesContainer = document.getElementById('movies-section');
 
 function generateCard(movie) {
-
+    
     const movieCard = document.createElement("div");
     movieCard.classList.add("col-span-12", "sm:col-span-6", "md:col-span-3");
 
@@ -48,12 +48,7 @@ function generateCard(movie) {
     image.classList.add("w-96", "h-auto");
     imageLink.appendChild(image);
 
-    const timeLabel = document.createElement("p");
-    timeLabel.classList.add("absolute", "right-2", "bottom-2", "bg-gray-900", "text-gray-100", "text-xs", "px-1", "py");
-    timeLabel.textContent = "1:15";
-
     imageWrapper.appendChild(imageLink);
-    imageWrapper.appendChild(timeLabel);
 
     const flexRow = document.createElement("div");
     flexRow.classList.add("flex", "flex-row", "mt-2", "gap-2");
