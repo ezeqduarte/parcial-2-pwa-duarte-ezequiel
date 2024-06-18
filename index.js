@@ -98,7 +98,8 @@ async function printCards(type) {
 
 
 //NAVBAR
-const navbar = document.getElementById('navbar')
+const navbar = document.getElementById('navbar');
+const welcomeDiv = document.getElementById('welcome-div')
 const buttons = [{name:'Populares', id: 'popular'}, {name:'Mejores ranqueadas',id: 'top_rated'}, {name: 'Estrenos', id: 'upcoming'}]
 
 buttons.forEach((element) => {
@@ -113,6 +114,8 @@ buttons.forEach((element) => {
             button.className = 'text-gray-800 dark:text-gray-200 mx-1.5 border-b-2 border-transparent sm:mx-6 cursor-pointer';
         })
         event.target.className = 'text-gray-800 dark:text-gray-200 border-b-2 border-blue-500 mx-1.5 sm:mx-6';
+        welcomeDiv.classList.add("hidden");
+        moviesContainer.classList.remove('hidden');
         printCards(event.target.id);
     });
 
