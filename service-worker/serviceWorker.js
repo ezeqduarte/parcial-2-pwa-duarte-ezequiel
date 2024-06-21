@@ -1,9 +1,12 @@
 const STORE = 'v1.0.0';
 const FILES_LIST = [
+    '../tailwind.js',
     '../index.css',
     '../index.js',
-    '../tailwind.js',
-    '/'
+    '../token.js',
+    '/',
+    '../screens/movie_detail.css',
+    '../screens/movie_detail.html'
 ]
 
 self.addEventListener('install', (e) => {
