@@ -3,8 +3,8 @@ const FILES_LIST = [
     '../tailwind.js',
     '../index.css',
     '../index.js',
-    '../token.js',
     '/',
+    '../index.html',
     '../screens/movie_detail.css',
     '../screens/movie_detail.html'
 ]
