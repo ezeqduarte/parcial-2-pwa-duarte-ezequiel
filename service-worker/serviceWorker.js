@@ -25,3 +25,20 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', () => {
     console.log("Soy un service worker. Y estoy activado");
 });
+
+self.addEventListener('fetch', (e) => {
+    console.log("cache dinamica")
+    const { request } = e;
+    const cachedResponse = caches.match(request).then(async (response) => {
+        if(response) {
+          return response;
+        }
+        const newResponse = await fetch(request);
+        const cache = await caches.open(STORE);
+        await cache.put(request, newResponse.clone())
+        return newResponse;
+    })
+
+    e.respondWith(cachedResponse);
+})
+

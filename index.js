@@ -83,8 +83,6 @@ function generateCard(movie) {
 }
 
 async function printCards(type) {
-    console.log('type ', type);
-
     moviesContainer.innerHTML = '';
 
     const movies = await fetchData(generateURL(type))
