@@ -1,79 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="./index.css" />
-    <title>Movie App</title>
-  </head>
-  <body class="bg-gray-900">
-    <main
-      class="h-screen flex flex-col bg-gradient-to-r from-[#020D13] to-[#0F2B39]"
-    >
-      <nav
-        class="flex justify-center items-center shadow dark:bg-gray-800 z-[2]"
-      >
-        <div class="container flex items-center justify-center">
-          <div
-            class="flex items-center justify-center text-gray-600 capitalize dark:text-gray-300"
-          >
-            <img
-              class="h-10 w-10"
-              src="./assets/logo.png"
-              alt="movibox-logo-png"
-            />
-            <h1>MovieBox</h1>
-          </div>
-          <div
-            class="flex items-center justify-center p-6 mx-auto text-gray-600 capitalize dark:text-gray-300"
-            id="navbar"
-          ></div>
-          <div
-            class="flex items-center justify-center text-gray-600 capitalize dark:text-gray-300"
-          >
-            <img
-              class="h-10 w-10"
-              src="https://www.svgrepo.com/show/499619/login.svg"
-              alt="movibox-logo-png"
-            />
-            <h1>Ingresar</h1>
-          </div>
-        </div>
-      </nav>
 
-      <section
-        class="grow flex bg-gradient-to-r from-[#020D13] to-[#0F2B39] justify-center"
-      >
-        <div class="absolute inset-0 z-[1]">
-          <img
-            class="h-full w-full object-cover object-center"
-            src="https://static.sweet.tv/images/posters/movies/0/no_banner.jpg"
-            alt=""
-          />
-        </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Prueba para usar script -->
+  <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+  <script src="./tailwind.js"></script>
+  <link rel="stylesheet" href="./index.css" />
+  <title>Movie App</title>
+</head>
 
-        <div
-          id="welcome-div"
-          class="flex flex-col justify-center z-[2] max-w-6xl"
-        >
-          <h1 class="text-5xl font-bold text-white mb-4">MovieBox</h1>
-          <h2 class="text-2xl text-gray-300 italic mb-4">
-            "Tu portal a la magia del cine"
-          </h2>
-          <p class="text-lg text-gray-400">
-            Descubre, explora y disfruta de una amplia colección de películas de
-            todos los géneros y épocas. Con MovieBox, tu experiencia
-            cinematográfica está a solo un clic de distancia.
-          </p>
+<body class="bg-gray-900">
+  <main class="h-screen flex flex-col bg-gradient-to-r from-[#020D13] to-[#0F2B39]">
+    <nav class="flex justify-center items-center shadow dark:bg-gray-800 z-[2]">
+      <div class="container flex items-center justify-center">
+        <div class="flex items-center justify-center text-gray-600 capitalize dark:text-gray-300">
+          <img class="h-10 w-10" src="./assets/logo.png" alt="movibox-logo-png" />
+          <h1>MovieBox</h1>
         </div>
+        <div class="flex items-center justify-center p-6 mx-auto text-gray-600 capitalize dark:text-gray-300"
+          id="navbar"></div>
+        <div class="flex items-center justify-center text-gray-600 capitalize dark:text-gray-300">
+          <img class="h-10 w-10" src="https://www.svgrepo.com/show/499619/login.svg" alt="movibox-logo-png" />
+          <h1>Ingresar</h1>
+        </div>
+      </div>
+    </nav>
 
-        <div
-          id="movies-section"
-          class="grid p-5 grid-cols-12 gap-2 gap-y-4 z-[2] max-w-6xl hidden"
-        ></div>
-      </section>
-    </main>
-    <script src="index.js"></script>
-  </body>
+    <section class="grow flex bg-gradient-to-r from-[#020D13] to-[#0F2B39] justify-center">
+      <div class="absolute inset-0 z-[1]">
+        <img class="h-full w-full object-cover object-center"
+          src="https://static.sweet.tv/images/posters/movies/0/no_banner.jpg" alt="" />
+      </div>
+
+      <div id="welcome-div" class="flex flex-col justify-center z-[2] max-w-6xl">
+        <h1 class="text-5xl font-bold text-white mb-4">MovieBox</h1>
+        <h2 class="text-2xl text-gray-300 italic mb-4">
+          "Tu portal a la magia del cine"
+        </h2>
+        <p class="text-lg text-gray-400">
+          Descubre, explora y disfruta de una amplia colección de películas de
+          todos los géneros y épocas. Con MovieBox, tu experiencia
+          cinematográfica está a solo un clic de distancia.
+        </p>
+      </div>
+
+      <div id="movies-section" class="grid p-5 grid-cols-12 gap-2 gap-y-4 z-[2] max-w-6xl hidden"></div>
+    </section>
+  </main>
+  <script src="index.js"></script>
+</body>
+
 </html>
