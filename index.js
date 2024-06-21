@@ -122,3 +122,14 @@ buttons.forEach((element) => {
     navbar.appendChild(navbarButton);
 });
 
+
+//SW
+if (navigator.serviceWorker) {
+    navigator.serviceWorker.register('./service-worker/serviceWorker.js')
+    .then(()=>{
+        console.log('se registro el SW');
+    })
+    .catch((error)=> {
+        console.log('falló el SW y error es => ', error);
+    })
+}
