@@ -1,3 +1,15 @@
+
+//SW
+if (navigator.serviceWorker) {
+    navigator.serviceWorker.register('../serviceWorker.js')
+    .then(()=>{
+        console.log('se registro el SW');
+    })
+    .catch((error)=> {
+        console.log('falló el SW y error es => ', error);
+    })
+}
+
 const apiKey = "9a9b0bef3cc9cf0400c5d20280c80f27"
 const URL = `https://api.themoviedb.org/3/movie`
 const options = {

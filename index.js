@@ -120,7 +120,7 @@ buttons.forEach((element) => {
 
 //SW
 if (navigator.serviceWorker) {
-    navigator.serviceWorker.register('./service-worker/serviceWorker.js')
+    navigator.serviceWorker.register('serviceWorker.js')
     .then(()=>{
         console.log('se registro el SW');
     })
