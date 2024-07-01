@@ -5,9 +5,6 @@ const FILES_LIST = [
     'index.html',
     'index.css',
     'index.js',
-    './screens/movie_detail.css',
-    './screens/movie_detail.html',
-    './scripts/movie_detail.js',
     'tailwind.js',
 ]
 

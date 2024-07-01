@@ -7,6 +7,18 @@ const options = {
     }
 };
 
+async function fetchDataPopUp(URL) {
+    try {
+        const data = await fetch(URL, options)
+            .then(response => response.json())
+            .then(response => response)
+            .catch(err => console.error(err));
+        return data
+    } catch (error) {
+        return null
+    }
+}
+
 async function fetchData(URL) {
     try {
         const data = await fetch(URL, options)
@@ -38,7 +50,6 @@ function generateCard(movie) {
     imageWrapper.classList.add("relative");
 
     const imageLink = document.createElement("a");
-    imageLink.href = `./screens/movie_detail.html?id=${movie.id}`;
 
     const image = document.createElement("img");
     image.src = `https://image.tmdb.org/t/p/w1280${movie.poster_path}`;
@@ -76,6 +87,13 @@ function generateCard(movie) {
     card.appendChild(flexRow);
 
     movieCard.appendChild(card);
+
+    movieCard.addEventListener("click", async () => {
+        console.log('clickee la card');
+        console.log();
+        const data = await fetchDataPopUp(generateURL2(movie.id))
+        generateCardDetail(data)
+    });
 
     return movieCard;
 }
@@ -117,6 +135,101 @@ buttons.forEach((element) => {
     navbar.appendChild(navbarButton);
 });
 
+
+//DETAILS
+const detailContainer = document.getElementById('detail-section')
+const imageContainer = document.getElementById('img-detail-movie')
+
+function generateURL2(movieId) {
+    const query = `${URL}/${movieId}`
+    return query
+}
+
+async function generateCardDetail(movie) {
+
+    closePopUp.style.display = 'flex';
+    popup.style.display = 'block';
+    popup.innerHTML = '';
+
+    const image = document.createElement("img");
+    image.src = `https://image.tmdb.org/t/p/w1280${movie.poster_path}`;
+    image.classList.add('rounded-lg', 'w-64', 'mx-auto', 'md:mx-0', 'md:w-1/3');
+    imageContainer.appendChild(image);
+
+    const information = document.createElement("div");
+    information.classList.add('md:ml-6', 'mt-4', 'md:mt-0', 'flex-1', 'flex', 'flex-col', 'justify-center');
+
+    const informationContent = [];
+
+    const title = document.createElement("h2");
+    title.classList.add('text-4xl', 'font-bold', 'text-white', 'mb-2');
+    title.innerText = `${movie.original_title}`
+    informationContent.push(title)
+
+    const subtitle = document.createElement("h2");
+    subtitle.classList.add('text-gray-400', 'italic', 'mb-4');
+    subtitle.innerText = `${movie.tagline}`
+    informationContent.push(subtitle)
+
+    const description = document.createElement("p");
+    description.classList.add('mb-4', 'text-white');
+    description.innerText = `${movie.overview}`
+    informationContent.push(description)
+
+    const categories = document.createElement("div");
+    categories.classList.add('flex', 'flex-wrap', 'gap-2', 'mb-4');
+
+    movie.genres.forEach((genre) => {
+        const category = document.createElement("span");
+        category.classList.add('text-white', 'bg-blue-500', 'text-gray-900', 'rounded-full', 'px-2', 'py-1', 'text-xs');
+        category.innerText = `${genre.name}`
+        categories.appendChild(category)
+    })
+    informationContent.push(categories)
+
+    const moreInformation = document.createElement("ul");
+    moreInformation.classList.add('mb-4');
+
+    const { release_date, budget, revenue, runtime, vote_average, vote_count } = movie;
+
+    const detailsInformation = [
+        { title: 'Fecha de salida', value: release_date },
+        { title: 'Duracion', value: `${runtime} min` },
+        { title: 'Presupuesto', value: `$${Number(budget).toLocaleString('es-ES')}` },
+        { title: 'Ganancias', value: `$${Number(revenue).toLocaleString('es-ES')}` },
+        { title: 'Puntuacion', value: `${vote_average.toFixed(2)}` },
+        { title: 'Cantidad de votos', value: vote_count },
+    ]
+
+    detailsInformation.forEach((info) => {
+        const information = document.createElement("li");
+        information.classList.add('mb-4', 'text-white');
+        information.innerText = `${info.title}: ${info.value}`
+        moreInformation.appendChild(information)
+    })
+
+    informationContent.push(moreInformation)
+
+    informationContent.forEach((content) => {
+        information.appendChild(content)
+    })
+    imageContainer.appendChild(information);
+    popup.appendChild(imageContainer);
+
+    
+    closePopUp.addEventListener("click", async () => {
+        closePopUp.style.display = 'none';
+        popup.style.display = 'none';
+        imageContainer.innerHTML = '';
+    });
+
+}
+
+
+async function printInformation2(url) {
+    const movie = await fetchData(url)
+    generateCardDetail(movie)
+}
 
 //SW
 if (navigator.serviceWorker) {
