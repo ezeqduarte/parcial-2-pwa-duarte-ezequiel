@@ -231,6 +231,49 @@ async function printInformation2(url) {
     generateCardDetail(movie)
 }
 
+//INSTALL BUTTON
+const installButton = document.getElementById('installButton');
+let deferredInstallPrompt = null;
+
+function isAppInstalled() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function hideInstallButton() {
+    installButton.classList.add('hidden');
+}
+
+function showInstallButton() {
+    if (isAppInstalled()) return;
+    installButton.classList.remove('hidden');
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    showInstallButton();
+});
+
+installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    console.log('Resultado de la instalación => ', outcome);
+
+    deferredInstallPrompt = null;
+    hideInstallButton();
+});
+
+window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    hideInstallButton();
+});
+
+if (isAppInstalled()) {
+    hideInstallButton();
+}
+
 //SW
 if (navigator.serviceWorker) {
     navigator.serviceWorker.register('serviceWorker.js')

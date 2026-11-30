@@ -25,7 +25,7 @@ Realizar una aplicación web que funciona completamente offline.
 - [x] Vista ampliada o detalle de artículos (en subpágina o bien en modal)
 - [ ] Uso de persistencia (localStorage) que se vea reflejado en la interacción
 - [x] Al menos un consumo de datos a servidor por GET usando API externa (salvo la PokeApi usada en el parcial 1). Opcionalmente: se puede optar por la creación de una API propia (como en el ejemplo de la FitoApi visto en clase).
-- [ ] Botón de instalación (que se oculte post instalación) _(parcial: el botón existe pero no tiene lógica de instalación)_
+- [x] Botón de instalación (que se oculte post instalación)
 - [ ] Navegación secundaria
 
 ### Para llegar al 8
