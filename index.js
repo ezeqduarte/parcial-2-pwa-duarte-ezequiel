@@ -190,27 +190,57 @@ async function printCards(type) {
 //NAVBAR
 const navbar = document.getElementById('navbar');
 const welcomeDiv = document.getElementById('welcome-div')
+const aboutSection = document.getElementById('about-section')
 const buttons = [{name:'Populares', id: 'popular'}, {name:'Mejores ranqueadas',id: 'top_rated'}, {name: 'Estrenos', id: 'upcoming'}, {name: 'Favoritos', id: 'favorites'}]
+
+const NAVBAR_BUTTON_CLASS = 'text-gray-800 dark:text-gray-200 mx-1.5 border-b-2 border-transparent sm:mx-6 cursor-pointer';
+const NAVBAR_BUTTON_ACTIVE_CLASS = 'text-gray-800 dark:text-gray-200 border-b-2 border-blue-500 mx-1.5 sm:mx-6 cursor-pointer';
+
+// Marca como activo el link de la navbar principal y de la secundaria que coincida con la vista
+function highlightActiveLinks(viewId) {
+    navbar.querySelectorAll('a').forEach((button) => {
+        button.className = button.id === viewId ? NAVBAR_BUTTON_ACTIVE_CLASS : NAVBAR_BUTTON_CLASS;
+    });
+
+    document.querySelectorAll('#secondary-nav button').forEach((button) => {
+        const isActive = button.dataset.view === viewId;
+        button.classList.toggle('text-blue-400', isActive);
+        button.classList.toggle('text-gray-300', !isActive);
+    });
+}
+
+// Muestra la vista pedida: 'home', 'about' o una categoría de películas
+function showView(viewId) {
+    welcomeDiv.classList.toggle('hidden', viewId !== 'home');
+    aboutSection.classList.toggle('hidden', viewId !== 'about');
+    moviesContainer.classList.toggle('hidden', viewId === 'home' || viewId === 'about');
+
+    highlightActiveLinks(viewId);
+    window.scrollTo({ top: 0 });
+
+    if (viewId === 'home' || viewId === 'about') {
+        currentCategory = null;
+        return;
+    }
+
+    currentCategory = viewId;
+    printCards(viewId);
+}
 
 buttons.forEach((element) => {
     const navbarButton = document.createElement("a")
 
-    navbarButton.className = 'text-gray-800 border-b-2 border-transparent dark:text-gray-200 mx-1.5 sm:mx-6 cursor-pointer';
+    navbarButton.className = NAVBAR_BUTTON_CLASS;
     navbarButton.id = `${element.id}`;
     navbarButton.innerHTML = `${element.name}`
-    navbarButton.addEventListener("click", (event) => {
-        const buttons = navbar.querySelectorAll('a');
-        buttons.forEach(button => {
-            button.className = 'text-gray-800 dark:text-gray-200 mx-1.5 border-b-2 border-transparent sm:mx-6 cursor-pointer';
-        })
-        event.target.className = 'text-gray-800 dark:text-gray-200 border-b-2 border-blue-500 mx-1.5 sm:mx-6';
-        welcomeDiv.classList.add("hidden");
-        moviesContainer.classList.remove('hidden');
-        currentCategory = event.target.id;
-        printCards(event.target.id);
-    });
+    navbarButton.addEventListener("click", () => showView(element.id));
 
     navbar.appendChild(navbarButton);
+});
+
+//SECONDARY NAV
+document.querySelectorAll('#secondary-nav button').forEach((button) => {
+    button.addEventListener('click', () => showView(button.dataset.view));
 });
 
 
