@@ -18,34 +18,34 @@ Diseño y Programación Web — Aplicaciones web progresivas
 
 Realizar una aplicación web que funciona completamente offline.
 
-- [ ] Interfaz amigable con el usuario, con uso de Service Worker
-- [ ] Precaching de todos los elementos necesarios para la carga inicial
-- [ ] Incluir manifiesto correctamente
-- [ ] Navegación principal (home) con listado de artículos / elementos
-- [ ] Vista ampliada o detalle de artículos (en subpágina o bien en modal)
+- [x] Interfaz amigable con el usuario, con uso de Service Worker
+- [ ] Precaching de todos los elementos necesarios para la carga inicial _(parcial: falta `assets/logo.png` y las imágenes externas)_
+- [x] Incluir manifiesto correctamente
+- [x] Navegación principal (home) con listado de artículos / elementos
+- [x] Vista ampliada o detalle de artículos (en subpágina o bien en modal)
 - [ ] Uso de persistencia (localStorage) que se vea reflejado en la interacción
-- [ ] Al menos un consumo de datos a servidor por GET usando API externa (salvo la PokeApi usada en el parcial 1). Opcionalmente: se puede optar por la creación de una API propia (como en el ejemplo de la FitoApi visto en clase).
-- [ ] Botón de instalación (que se oculte post instalación)
+- [x] Al menos un consumo de datos a servidor por GET usando API externa (salvo la PokeApi usada en el parcial 1). Opcionalmente: se puede optar por la creación de una API propia (como en el ejemplo de la FitoApi visto en clase).
+- [ ] Botón de instalación (que se oculte post instalación) _(parcial: el botón existe pero no tiene lógica de instalación)_
 - [ ] Navegación secundaria
 
 ### Para llegar al 8
 
 Realizar una aplicación web que funciona completamente offline.
 
-- [ ] Uso de estrategia de cacheo dinámico
-- [ ] Vista ampliada o detalle de artículos (en subpágina) realizando nuevo fetch
-- [ ] Uso de async/await por lo menos una vez
+- [x] Uso de estrategia de cacheo dinámico
+- [ ] Vista ampliada o detalle de artículos (en subpágina) realizando nuevo fetch _(parcial: hace nuevo fetch, pero en un popup, no en subpágina)_
+- [x] Uso de async/await por lo menos una vez
 - [ ] Al menos un envío de datos a servidor por POST (por ejemplo API PHP)
 - [ ] Interacción funcional: si el envío o recepción HTTP falla debería saberlo el usuario, por ejemplo mostrando un mensaje (como un Toast)
-- [ ] Uso de biblioteca CSS usando UI mobile (como Materialize)
+- [x] Uso de biblioteca CSS usando UI mobile (como Materialize) _(con Tailwind; confirmar que sea válido)_
 - [ ] Uso básico de **IndexedDB o Firebase Firestore**
 - [ ] Validación de datos en el back (con fines de testeo)
-- [ ] Uso combinado de promise y async-await
+- [x] Uso combinado de promise y async-await
 - [ ] Indicar mediante un mensaje los cambios en la conexión (online/offline)
 
 ### Para llegar al 10
 
-- [ ] Uso apropiado de GitHub para registro de cambios (commit a commit)
+- [x] Uso apropiado de GitHub para registro de cambios (commit a commit)
 - [ ] Uso apropiado de convenciones de nomenclatura JS y estilos
 - [ ] Uso de Firebase Auth y Firebase Firestore
 - [ ] Debe haber algún formulario que esté validado
