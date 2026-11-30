@@ -1,4 +1,4 @@
-const STORE = 'v1.1.0';
+const STORE = 'v1.2.0';
 
 // Archivos propios necesarios para la carga inicial
 const FILES_LIST = [

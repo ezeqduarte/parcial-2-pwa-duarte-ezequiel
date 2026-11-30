@@ -37,6 +37,73 @@ function generateURL(filter) {
 }
 
 const moviesContainer = document.getElementById('movies-section');
+let currentCategory = null;
+
+//FAVORITES (localStorage)
+const FAVORITES_KEY = 'moviebox-favorites';
+
+function getFavorites() {
+    try {
+        return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveFavorites(favorites) {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+}
+
+function isFavorite(movieId) {
+    return getFavorites().some((favorite) => favorite.id === movieId);
+}
+
+function toggleFavorite(movie) {
+    const favorites = getFavorites();
+
+    if (isFavorite(movie.id)) {
+        saveFavorites(favorites.filter((favorite) => favorite.id !== movie.id));
+    } else {
+        // Guardamos solo lo necesario para dibujar la card sin conexión
+        const { id, title, poster_path, vote_count } = movie;
+        saveFavorites([...favorites, { id, title, poster_path, vote_count }]);
+    }
+
+    updateFavoriteButtons(movie.id);
+
+    if (currentCategory === 'favorites') {
+        printCards('favorites');
+    }
+}
+
+function setFavoriteButtonState(button, movieId) {
+    const favorite = isFavorite(movieId);
+    button.textContent = favorite ? '♥' : '♡';
+    button.title = favorite ? 'Quitar de favoritos' : 'Agregar a favoritos';
+    button.setAttribute('aria-pressed', favorite);
+}
+
+function updateFavoriteButtons(movieId) {
+    document.querySelectorAll(`[data-favorite-id="${movieId}"]`).forEach((button) => {
+        setFavoriteButtonState(button, movieId);
+    });
+}
+
+function generateFavoriteButton(movie, extraClasses = []) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.favoriteId = movie.id;
+    button.classList.add('text-red-500', 'bg-black/60', 'rounded-full', 'w-10', 'h-10', 'text-2xl', 'leading-none', ...extraClasses);
+    setFavoriteButtonState(button, movie.id);
+
+    button.addEventListener('click', (event) => {
+        // Evita que el click abra el detalle de la card
+        event.stopPropagation();
+        toggleFavorite(movie);
+    });
+
+    return button;
+}
 
 function generateCard(movie) {
     
@@ -57,6 +124,7 @@ function generateCard(movie) {
     imageLink.appendChild(image);
 
     imageWrapper.appendChild(imageLink);
+    imageWrapper.appendChild(generateFavoriteButton(movie, ['absolute', 'top-2', 'right-2']));
 
     const flexRow = document.createElement("div");
     flexRow.classList.add("flex", "flex-row", "mt-2", "gap-2");
@@ -101,7 +169,16 @@ function generateCard(movie) {
 async function printCards(type) {
     moviesContainer.innerHTML = '';
 
-    const movies = await fetchData(generateURL(type))
+    const movies = type === 'favorites' ? getFavorites() : await fetchData(generateURL(type))
+
+    if (type === 'favorites' && movies.length === 0) {
+        const emptyMessage = document.createElement('p');
+        emptyMessage.classList.add('col-span-12', 'text-center', 'text-gray-300', 'text-lg');
+        emptyMessage.textContent = 'Todavía no agregaste películas a favoritos. Tocá el ♡ en cualquier película para guardarla.';
+        moviesContainer.appendChild(emptyMessage);
+        return;
+    }
+
     movies.forEach((movie) => {
         moviesContainer.appendChild(generateCard(movie))
     })
@@ -113,7 +190,7 @@ async function printCards(type) {
 //NAVBAR
 const navbar = document.getElementById('navbar');
 const welcomeDiv = document.getElementById('welcome-div')
-const buttons = [{name:'Populares', id: 'popular'}, {name:'Mejores ranqueadas',id: 'top_rated'}, {name: 'Estrenos', id: 'upcoming'}]
+const buttons = [{name:'Populares', id: 'popular'}, {name:'Mejores ranqueadas',id: 'top_rated'}, {name: 'Estrenos', id: 'upcoming'}, {name: 'Favoritos', id: 'favorites'}]
 
 buttons.forEach((element) => {
     const navbarButton = document.createElement("a")
@@ -129,6 +206,7 @@ buttons.forEach((element) => {
         event.target.className = 'text-gray-800 dark:text-gray-200 border-b-2 border-blue-500 mx-1.5 sm:mx-6';
         welcomeDiv.classList.add("hidden");
         moviesContainer.classList.remove('hidden');
+        currentCategory = event.target.id;
         printCards(event.target.id);
     });
 
@@ -170,6 +248,9 @@ async function generateCardDetail(movie) {
     subtitle.classList.add('text-gray-400', 'italic', 'mb-4');
     subtitle.innerText = `${movie.tagline}`
     informationContent.push(subtitle)
+
+    const favoriteButton = generateFavoriteButton(movie, ['mb-4']);
+    informationContent.push(favoriteButton)
 
     const description = document.createElement("p");
     description.classList.add('mb-4', 'text-white');
