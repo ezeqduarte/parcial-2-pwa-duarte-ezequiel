@@ -19,7 +19,7 @@ Diseño y Programación Web — Aplicaciones web progresivas
 Realizar una aplicación web que funciona completamente offline.
 
 - [x] Interfaz amigable con el usuario, con uso de Service Worker
-- [ ] Precaching de todos los elementos necesarios para la carga inicial _(parcial: falta `assets/logo.png` y las imágenes externas)_
+- [x] Precaching de todos los elementos necesarios para la carga inicial
 - [x] Incluir manifiesto correctamente
 - [x] Navegación principal (home) con listado de artículos / elementos
 - [x] Vista ampliada o detalle de artículos (en subpágina o bien en modal)
