@@ -1,13 +1,15 @@
-const STORE = 'v1.3.0';
+const STORE = 'v2.0.0';
 
-// Archivos propios necesarios para la carga inicial
+// Archivos necesarios para la carga inicial
 const FILES_LIST = [
     './',
     'index.html',
     'index.css',
     'index.js',
     'tailwind.js',
+    'tailwind.config.js',
     'manifest.json',
+    'assets/logo.svg',
     'assets/logo.png',
     'assets/icons/icon-192.png',
     'assets/icons/icon-512.png',
@@ -15,27 +17,11 @@ const FILES_LIST = [
     'assets/icons/icon-maskable-512.png',
 ]
 
-// Recursos externos usados en la carga inicial (sin CORS, se guardan como respuesta opaca)
-const EXTERNAL_FILES_LIST = [
-    'https://static.sweet.tv/images/posters/movies/0/no_banner.jpg',
-    'https://www.svgrepo.com/show/499619/login.svg',
-]
-
 async function precacheFiles() {
     const cache = await caches.open(STORE);
 
-    // Si falta algún archivo propio, falla la instalación (así no queda una app a medias)
+    // Si falta algún archivo, falla la instalación (así no queda una app a medias)
     await cache.addAll(FILES_LIST);
-
-    // Los externos no deben romper la instalación si no se pueden descargar
-    await Promise.all(EXTERNAL_FILES_LIST.map(async (url) => {
-        try {
-            const response = await fetch(url, { mode: 'no-cors' });
-            await cache.put(url, response);
-        } catch (error) {
-            console.log('No se pudo cachear el recurso externo => ', url);
-        }
-    }));
 }
 
 self.addEventListener('install', (e) => {

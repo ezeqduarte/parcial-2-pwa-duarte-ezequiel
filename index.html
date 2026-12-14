@@ -1,107 +1,145 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Prueba para usar script -->
-  <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script src="./tailwind.js"></script>
+  <script src="./tailwind.config.js"></script>
   <link rel="stylesheet" href="./index.css" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#020D13" />
-  <meta name="description" content="Descubrí, explorá y disfrutá de una amplia colección de películas." />
+  <meta name="theme-color" content="#0B0B0F" />
+  <meta name="description" content="Descubrí, explorá y guardá tus películas favoritas, incluso sin conexión." />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
   <link rel="icon" type="image/png" href="./assets/icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-maskable-192.png" />
   <title>MovieBox</title>
 </head>
 
-<body class="bg-gray-900">
-  <main class="h-screen flex flex-col bg-gradient-to-r from-[#020D13] to-[#0F2B39]">
-    <nav class="flex justify-center items-center shadow dark:bg-gray-800 z-[2]">
-      <div class="container flex items-center justify-center">
-        <div class="flex items-center justify-center text-gray-600 capitalize dark:text-gray-300">
-          <img class="h-10 w-10" src="./assets/logo.png" alt="movibox-logo-png" />
-          <h1>MovieBox</h1>
-        </div>
-        <div class="flex items-center justify-center p-6 mx-auto text-gray-600 capitalize dark:text-gray-300"
-          id="navbar"></div>
-        <div class="flex items-center justify-center text-gray-600 capitalize dark:text-gray-300">
-          <img class="h-10 w-10" src="https://www.svgrepo.com/show/499619/login.svg" alt="movibox-logo-png" />
-          <h1>Ingresar</h1>
-        </div>
-      </div>
-    </nav>
+<body class="min-h-screen bg-ink font-sans text-white">
 
-    <section class="grow flex bg-gradient-to-r from-[#020D13] to-[#0F2B39] justify-center">
-      <div class="absolute inset-0 z-[1]">
-        <img class="h-full w-full object-cover object-center"
-          src="https://static.sweet.tv/images/posters/movies/0/no_banner.jpg" alt="" />
-      </div>
+  <!-- Header + navegación principal -->
+  <header class="sticky top-0 z-40 border-b border-white/5 bg-ink/70 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 px-4 sm:px-6">
+      <button id="brand-link" type="button" class="flex h-16 items-center gap-2.5" aria-label="Ir al inicio">
+        <img class="h-9 w-9" src="./assets/logo.svg" alt="" />
+        <span class="text-lg font-bold tracking-tight">Movie<span class="text-brand-400">Box</span></span>
+      </button>
 
-      <div id="welcome-div" class="flex flex-col justify-center z-[2] max-w-6xl">
-        <h1 class="text-5xl font-bold text-white mb-4">MovieBox</h1>
-        <h2 class="text-2xl text-gray-300 italic mb-4">
-          "Tu portal a la magia del cine"
-        </h2>
-        <p class="text-lg text-gray-400">
-          Descubre, explora y disfruta de una amplia colección de películas de
-          todos los géneros y épocas. Con MovieBox, tu experiencia
-          cinematográfica está a solo un clic de distancia.
-        </p>
-        <button id="installButton" class="bg-white mt-5 border border-rounded py-3 hidden">
-          INSTALAR
+      <nav id="navbar" aria-label="Navegación principal"
+        class="no-scrollbar order-last -mx-4 flex w-[calc(100%+2rem)] items-center gap-1 overflow-x-auto px-4 pb-3 md:order-none md:mx-0 md:w-auto md:px-0 md:pb-0">
+      </nav>
+
+      <button type="button"
+        class="flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:border-brand-400/60 hover:text-white">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21a8 8 0 0 1 16 0" />
+        </svg>
+        Ingresar
+      </button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 pb-32 sm:px-6">
+
+    <!-- Inicio -->
+    <section id="welcome-div" class="flex min-h-[calc(100vh-8rem)] flex-col justify-center py-16">
+      <span class="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-brand-400/30 bg-brand-500/10 px-3 py-1 text-xs font-medium text-brand-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span>
+        Instalala y usala sin conexión
+      </span>
+      <h1 class="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">
+        Tu portal a la <span class="text-gradient">magia del cine</span>
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg text-white/60">
+        Descubrí, explorá y guardá películas de todos los géneros y épocas. Con MovieBox, tu
+        próxima película favorita está a un toque de distancia.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <button id="explore-button" type="button"
+          class="rounded-full bg-brand-500 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600">
+          Explorar películas
+        </button>
+        <button id="installButton" type="button"
+          class="hidden inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 font-semibold text-white transition hover:bg-white/10">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
+          </svg>
+          Instalar app
         </button>
       </div>
+    </section>
 
-      <div id="about-section" class="flex flex-col justify-center z-[2] max-w-3xl px-5 pb-24 hidden">
-        <h1 class="text-4xl font-bold text-white mb-4">Acerca de MovieBox</h1>
-        <p class="text-lg text-gray-300 mb-4">
+    <!-- Acerca de -->
+    <section id="about-section" class="hidden py-12">
+      <div class="max-w-3xl rounded-3xl border border-white/10 bg-surface/80 p-8 sm:p-10">
+        <img class="mb-6 h-14 w-14" src="./assets/logo.svg" alt="" />
+        <h1 class="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">Acerca de MovieBox</h1>
+        <p class="mb-4 text-lg text-white/70">
           MovieBox es una aplicación web progresiva para descubrir películas populares, mejor
           rankeadas y próximos estrenos. Podés instalarla en tu dispositivo y guardar tus
           películas favoritas para verlas incluso sin conexión.
         </p>
-        <p class="text-gray-400 mb-2">
+        <p class="mb-2 text-white/50">
           Los datos e imágenes de las películas se obtienen de la API de The Movie Database (TMDB).
         </p>
-        <p class="text-gray-400">
+        <p class="text-white/50">
           Parcial 2 — Aplicaciones web progresivas — Escuela Da Vinci.
         </p>
       </div>
+    </section>
 
-      <div id="movies-section" class="grid p-5 pb-24 grid-cols-12 gap-2 gap-y-4 z-[2] max-w-6xl hidden"></div>
-    </main>
+    <!-- Listado de películas -->
+    <section id="movies-view" class="hidden py-8">
+      <h2 id="movies-title" class="mb-6 text-2xl font-bold tracking-tight sm:text-3xl"></h2>
+      <div id="movies-section" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"></div>
+    </section>
+  </main>
 
-    <!-- Navegación secundaria -->
-    <nav id="secondary-nav" aria-label="Navegación secundaria"
-      class="fixed bottom-0 inset-x-0 z-[5] flex justify-around bg-gray-800/95 border-t border-gray-700 py-2">
-      <button type="button" data-view="home" class="flex flex-col items-center text-xs text-blue-400">
-        <span class="text-xl leading-none" aria-hidden="true">⌂</span>
+  <!-- Navegación secundaria -->
+  <nav id="secondary-nav" aria-label="Navegación secundaria"
+    class="fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-ink/80 backdrop-blur-xl md:inset-x-auto md:bottom-6 md:left-1/2 md:-translate-x-1/2 md:rounded-full md:border md:border-white/10 md:px-2 md:shadow-2xl md:shadow-black/50">
+    <div class="flex justify-around py-2 md:gap-1 md:py-1.5">
+      <button type="button" data-view="home"
+        class="flex flex-col items-center gap-1 px-4 py-1 text-[11px] font-medium text-brand-400 transition-colors hover:text-white md:flex-row md:gap-2 md:rounded-full md:py-2 md:text-sm">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+        </svg>
         Inicio
       </button>
-      <button type="button" data-view="favorites" class="flex flex-col items-center text-xs text-gray-300">
-        <span class="text-xl leading-none" aria-hidden="true">♥</span>
+      <button type="button" data-view="favorites"
+        class="flex flex-col items-center gap-1 px-4 py-1 text-[11px] font-medium text-white/50 transition-colors hover:text-white md:flex-row md:gap-2 md:rounded-full md:py-2 md:text-sm">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+        </svg>
         Favoritos
       </button>
-      <button type="button" data-view="about" class="flex flex-col items-center text-xs text-gray-300">
-        <span class="text-xl leading-none" aria-hidden="true">ⓘ</span>
+      <button type="button" data-view="about"
+        class="flex flex-col items-center gap-1 px-4 py-1 text-[11px] font-medium text-white/50 transition-colors hover:text-white md:flex-row md:gap-2 md:rounded-full md:py-2 md:text-sm">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
+        </svg>
         Acerca de
       </button>
-    </nav>
-
-    <div id="popup" class="popup">
-      <section class="grow flex bg-gradient-to-r from-[#020D13] to-[#0F2A3B] justify-center">
-        <div class="absolute inset-0 z-[1]">
-          <img class="h-full w-full object-cover object-center"
-          src="https://static.sweet.tv/images/posters/movies/0/no_banner.jpg" alt="" />
-        </div>
-        <main class="container flex justify-center items-center z-[2] mx-auto p-4">
-          <div class="p-6 flex flex-col md:flex-row" id="img-detail-movie"></div>
-        </main>
-      </section>
     </div>
-    <p class="closePopUp" id="closePopUp">X</p>
-    
+  </nav>
+
+  <!-- Detalle de película (modal) -->
+  <div id="movie-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    role="dialog" aria-modal="true" aria-labelledby="movie-modal-title">
+    <div class="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-surface shadow-2xl ring-1 ring-white/10">
+      <button id="movie-modal-close" type="button" aria-label="Cerrar detalle"
+        class="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur transition hover:bg-black/70">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="movie-modal-content"></div>
+    </div>
+  </div>
+
   <script src="index.js"></script>
 </body>
 

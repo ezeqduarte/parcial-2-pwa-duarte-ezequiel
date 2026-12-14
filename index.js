@@ -1,4 +1,6 @@
-const URL = `https://api.themoviedb.org/3/movie`
+const API_URL = `https://api.themoviedb.org/3/movie`
+const POSTER_URL = 'https://image.tmdb.org/t/p/w500'
+const BACKDROP_URL = 'https://image.tmdb.org/t/p/w1280'
 const options = {
     method: 'GET',
     headers: {
@@ -7,9 +9,9 @@ const options = {
     }
 };
 
-async function fetchDataPopUp(URL) {
+async function fetchDataPopUp(url) {
     try {
-        const data = await fetch(URL, options)
+        const data = await fetch(url, options)
             .then(response => response.json())
             .then(response => response)
             .catch(err => console.error(err));
@@ -19,9 +21,9 @@ async function fetchDataPopUp(URL) {
     }
 }
 
-async function fetchData(URL) {
+async function fetchData(url) {
     try {
-        const data = await fetch(URL, options)
+        const data = await fetch(url, options)
             .then(response => response.json())
             .then(response => response.results)
             .catch(err => console.error(err));
@@ -32,15 +34,33 @@ async function fetchData(URL) {
 }
 
 function generateURL(filter) {
-    const query = `${URL}/${filter}`
-    return query
+    return `${API_URL}/${filter}`
 }
 
+function generateMovieURL(movieId) {
+    return `${API_URL}/${movieId}`
+}
+
+// Helper para crear elementos con clases y texto en una sola línea
+function createElement(tag, className = '', text = '') {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text) element.textContent = text;
+    return element;
+}
+
+function getYear(date) {
+    return date ? date.slice(0, 4) : '';
+}
+
+const moviesView = document.getElementById('movies-view');
+const moviesTitle = document.getElementById('movies-title');
 const moviesContainer = document.getElementById('movies-section');
 let currentCategory = null;
 
 //FAVORITES (localStorage)
 const FAVORITES_KEY = 'moviebox-favorites';
+const HEART_PATH = 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z';
 
 function getFavorites() {
     try {
@@ -65,8 +85,8 @@ function toggleFavorite(movie) {
         saveFavorites(favorites.filter((favorite) => favorite.id !== movie.id));
     } else {
         // Guardamos solo lo necesario para dibujar la card sin conexión
-        const { id, title, poster_path, vote_count } = movie;
-        saveFavorites([...favorites, { id, title, poster_path, vote_count }]);
+        const { id, title, poster_path, vote_average, vote_count, release_date } = movie;
+        saveFavorites([...favorites, { id, title, poster_path, vote_average, vote_count, release_date }]);
     }
 
     updateFavoriteButtons(movie.id);
@@ -78,9 +98,14 @@ function toggleFavorite(movie) {
 
 function setFavoriteButtonState(button, movieId) {
     const favorite = isFavorite(movieId);
-    button.textContent = favorite ? '♥' : '♡';
-    button.title = favorite ? 'Quitar de favoritos' : 'Agregar a favoritos';
+    const label = favorite ? 'Quitar de favoritos' : 'Agregar a favoritos';
+
+    button.innerHTML = `<svg class="h-5 w-5" viewBox="0 0 24 24" fill="${favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${HEART_PATH}" /></svg>`;
+    button.title = label;
+    button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', favorite);
+    button.classList.toggle('text-coral-500', favorite);
+    button.classList.toggle('text-white', !favorite);
 }
 
 function updateFavoriteButtons(movieId) {
@@ -90,10 +115,10 @@ function updateFavoriteButtons(movieId) {
 }
 
 function generateFavoriteButton(movie, extraClasses = []) {
-    const button = document.createElement('button');
+    const button = createElement('button', 'flex h-10 w-10 items-center justify-center rounded-full bg-black/50 backdrop-blur transition hover:scale-110 hover:bg-black/70');
     button.type = 'button';
     button.dataset.favoriteId = movie.id;
-    button.classList.add('text-red-500', 'bg-black/60', 'rounded-full', 'w-10', 'h-10', 'text-2xl', 'leading-none', ...extraClasses);
+    button.classList.add(...extraClasses);
     setFavoriteButtonState(button, movie.id);
 
     button.addEventListener('click', (event) => {
@@ -105,107 +130,121 @@ function generateFavoriteButton(movie, extraClasses = []) {
     return button;
 }
 
+//CARDS
+function generateRatingBadge(voteAverage, extraClasses = '') {
+    const badge = createElement('span', `inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-xs font-semibold text-white backdrop-blur ${extraClasses}`);
+    badge.innerHTML = '<svg class="h-3.5 w-3.5 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" /></svg>';
+    badge.append(Number(voteAverage).toFixed(1));
+    return badge;
+}
+
+function generatePoster(posterPath, title, className) {
+    if (!posterPath) {
+        return createElement('div', `${className} flex items-center justify-center bg-surface-light p-4 text-center text-sm text-white/40`, title);
+    }
+
+    const image = createElement('img', className);
+    image.src = `${POSTER_URL}${posterPath}`;
+    image.alt = `Póster de ${title}`;
+    image.loading = 'lazy';
+    return image;
+}
+
 function generateCard(movie) {
-    
-    const movieCard = document.createElement("div");
-    movieCard.classList.add("col-span-12", "sm:col-span-6", "md:col-span-3");
+    const movieCard = createElement('article', 'group cursor-pointer');
+    movieCard.tabIndex = 0;
+    movieCard.setAttribute('aria-label', `Ver detalle de ${movie.title}`);
 
-    const card = document.createElement("div");
-    card.classList.add("w-full", "flex", "flex-col");
+    const posterWrapper = createElement('div', 'relative aspect-[2/3] overflow-hidden rounded-2xl bg-surface ring-1 ring-white/5 transition duration-300 group-hover:ring-brand-400/50 group-hover:shadow-xl group-hover:shadow-brand-500/20');
+    posterWrapper.appendChild(generatePoster(movie.poster_path, movie.title, 'h-full w-full object-cover transition duration-500 group-hover:scale-105'));
+    posterWrapper.appendChild(createElement('div', 'pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent'));
 
-    const imageWrapper = document.createElement("div");
-    imageWrapper.classList.add("relative");
+    if (movie.vote_average) {
+        posterWrapper.appendChild(generateRatingBadge(movie.vote_average, 'absolute left-2 top-2'));
+    }
+    posterWrapper.appendChild(generateFavoriteButton(movie, ['absolute', 'right-2', 'top-2']));
 
-    const imageLink = document.createElement("a");
+    const title = createElement('h3', 'mt-3 truncate text-sm font-semibold text-white', movie.title);
+    const year = createElement('p', 'mt-0.5 text-xs text-white/50', getYear(movie.release_date));
 
-    const image = document.createElement("img");
-    image.src = `https://image.tmdb.org/t/p/w1280${movie.poster_path}`;
-    image.classList.add("w-96", "h-auto");
-    imageLink.appendChild(image);
+    movieCard.append(posterWrapper, title, year);
 
-    imageWrapper.appendChild(imageLink);
-    imageWrapper.appendChild(generateFavoriteButton(movie, ['absolute', 'top-2', 'right-2']));
-
-    const flexRow = document.createElement("div");
-    flexRow.classList.add("flex", "flex-row", "mt-2", "gap-2");
-
-    const profileLink = document.createElement("div");
-
-    const textWrapper = document.createElement("div");
-    textWrapper.classList.add("flex", "flex-col");
-
-    const titleLink = document.createElement("div");
-
-    const title = document.createElement("p");
-    title.classList.add("text-gray-100", "text-sm", "font-semibold");
-    title.textContent = `${movie.title}`;
-    titleLink.appendChild(title);
-
-    const viewsInfo = document.createElement("p");
-    viewsInfo.classList.add("text-gray-400", "text-xs", "mt-1");
-    viewsInfo.textContent = `${movie.vote_count} views`;
-
-    textWrapper.appendChild(titleLink);
-    textWrapper.appendChild(viewsInfo);
-
-    flexRow.appendChild(profileLink);
-    flexRow.appendChild(textWrapper);
-
-    card.appendChild(imageWrapper);
-    card.appendChild(flexRow);
-
-    movieCard.appendChild(card);
-
-    movieCard.addEventListener("click", async () => {
-        console.log('clickee la card');
-        console.log();
-        const data = await fetchDataPopUp(generateURL2(movie.id))
-        generateCardDetail(data)
+    const openDetail = () => openMovieDetail(movie.id);
+    movieCard.addEventListener('click', openDetail);
+    movieCard.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') openDetail();
     });
 
     return movieCard;
 }
 
-async function printCards(type) {
+function printSkeletons(amount = 10) {
     moviesContainer.innerHTML = '';
+    for (let i = 0; i < amount; i++) {
+        const skeleton = createElement('div');
+        skeleton.append(
+            createElement('div', 'skeleton aspect-[2/3] rounded-2xl'),
+            createElement('div', 'skeleton mt-3 h-4 w-3/4 rounded'),
+            createElement('div', 'skeleton mt-2 h-3 w-1/4 rounded'),
+        );
+        moviesContainer.appendChild(skeleton);
+    }
+}
+
+function printEmptyState(message) {
+    moviesContainer.innerHTML = '';
+    const emptyState = createElement('div', 'col-span-full rounded-3xl border border-dashed border-white/10 px-6 py-16 text-center');
+    emptyState.appendChild(createElement('p', 'text-lg text-white/60', message));
+    moviesContainer.appendChild(emptyState);
+}
+
+async function printCards(type) {
+    if (type !== 'favorites') printSkeletons();
 
     const movies = type === 'favorites' ? getFavorites() : await fetchData(generateURL(type))
 
-    if (type === 'favorites' && movies.length === 0) {
-        const emptyMessage = document.createElement('p');
-        emptyMessage.classList.add('col-span-12', 'text-center', 'text-gray-300', 'text-lg');
-        emptyMessage.textContent = 'Todavía no agregaste películas a favoritos. Tocá el ♡ en cualquier película para guardarla.';
-        moviesContainer.appendChild(emptyMessage);
+    // Si mientras cargaba el usuario cambió de sección, no pisamos la vista nueva
+    if (type !== currentCategory) return;
+
+    if (!movies) {
+        printEmptyState('No pudimos cargar las películas. Revisá tu conexión e intentá de nuevo.');
         return;
     }
 
+    if (type === 'favorites' && movies.length === 0) {
+        printEmptyState('Todavía no agregaste películas a favoritos. Tocá el corazón en cualquier película para guardarla.');
+        return;
+    }
+
+    moviesContainer.innerHTML = '';
     movies.forEach((movie) => {
         moviesContainer.appendChild(generateCard(movie))
     })
-
 }
-
 
 
 //NAVBAR
 const navbar = document.getElementById('navbar');
 const welcomeDiv = document.getElementById('welcome-div')
 const aboutSection = document.getElementById('about-section')
-const buttons = [{name:'Populares', id: 'popular'}, {name:'Mejores ranqueadas',id: 'top_rated'}, {name: 'Estrenos', id: 'upcoming'}, {name: 'Favoritos', id: 'favorites'}]
+const buttons = [{name:'Populares', id: 'popular'}, {name:'Mejores rankeadas',id: 'top_rated'}, {name: 'Estrenos', id: 'upcoming'}, {name: 'Favoritos', id: 'favorites'}]
 
-const NAVBAR_BUTTON_CLASS = 'text-gray-800 dark:text-gray-200 mx-1.5 border-b-2 border-transparent sm:mx-6 cursor-pointer';
-const NAVBAR_BUTTON_ACTIVE_CLASS = 'text-gray-800 dark:text-gray-200 border-b-2 border-blue-500 mx-1.5 sm:mx-6 cursor-pointer';
+const NAVBAR_BUTTON_CLASS = 'shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-medium text-white/60 transition-colors hover:bg-white/5 hover:text-white';
+const NAVBAR_BUTTON_ACTIVE_CLASS = 'shrink-0 cursor-pointer rounded-full bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-brand-500/30';
 
 // Marca como activo el link de la navbar principal y de la secundaria que coincida con la vista
 function highlightActiveLinks(viewId) {
-    navbar.querySelectorAll('a').forEach((button) => {
-        button.className = button.id === viewId ? NAVBAR_BUTTON_ACTIVE_CLASS : NAVBAR_BUTTON_CLASS;
+    navbar.querySelectorAll('button').forEach((button) => {
+        const isActive = button.id === viewId;
+        button.className = isActive ? NAVBAR_BUTTON_ACTIVE_CLASS : NAVBAR_BUTTON_CLASS;
+        button.setAttribute('aria-current', isActive ? 'page' : 'false');
     });
 
     document.querySelectorAll('#secondary-nav button').forEach((button) => {
         const isActive = button.dataset.view === viewId;
-        button.classList.toggle('text-blue-400', isActive);
-        button.classList.toggle('text-gray-300', !isActive);
+        button.classList.toggle('text-brand-400', isActive);
+        button.classList.toggle('text-white/50', !isActive);
+        button.setAttribute('aria-current', isActive ? 'page' : 'false');
     });
 }
 
@@ -213,7 +252,7 @@ function highlightActiveLinks(viewId) {
 function showView(viewId) {
     welcomeDiv.classList.toggle('hidden', viewId !== 'home');
     aboutSection.classList.toggle('hidden', viewId !== 'about');
-    moviesContainer.classList.toggle('hidden', viewId === 'home' || viewId === 'about');
+    moviesView.classList.toggle('hidden', viewId === 'home' || viewId === 'about');
 
     highlightActiveLinks(viewId);
     window.scrollTo({ top: 0 });
@@ -224,19 +263,21 @@ function showView(viewId) {
     }
 
     currentCategory = viewId;
+    moviesTitle.textContent = buttons.find((button) => button.id === viewId)?.name || '';
     printCards(viewId);
 }
 
 buttons.forEach((element) => {
-    const navbarButton = document.createElement("a")
-
-    navbarButton.className = NAVBAR_BUTTON_CLASS;
-    navbarButton.id = `${element.id}`;
-    navbarButton.innerHTML = `${element.name}`
-    navbarButton.addEventListener("click", () => showView(element.id));
+    const navbarButton = createElement('button', NAVBAR_BUTTON_CLASS, element.name);
+    navbarButton.type = 'button';
+    navbarButton.id = element.id;
+    navbarButton.addEventListener('click', () => showView(element.id));
 
     navbar.appendChild(navbarButton);
 });
+
+document.getElementById('brand-link').addEventListener('click', () => showView('home'));
+document.getElementById('explore-button').addEventListener('click', () => showView('popular'));
 
 //SECONDARY NAV
 document.querySelectorAll('#secondary-nav button').forEach((button) => {
@@ -244,102 +285,117 @@ document.querySelectorAll('#secondary-nav button').forEach((button) => {
 });
 
 
-//DETAILS
-const detailContainer = document.getElementById('detail-section')
-const imageContainer = document.getElementById('img-detail-movie')
+//DETAILS (modal)
+const movieModal = document.getElementById('movie-modal');
+const movieModalContent = document.getElementById('movie-modal-content');
+const movieModalClose = document.getElementById('movie-modal-close');
 
-function generateURL2(movieId) {
-    const query = `${URL}/${movieId}`
-    return query
+function formatMoney(amount) {
+    return amount ? `US$ ${Number(amount).toLocaleString('es-AR')}` : 'Sin datos';
 }
 
-async function generateCardDetail(movie) {
+function formatDate(date) {
+    return date ? new Date(`${date}T00:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Sin datos';
+}
 
-    closePopUp.style.display = 'flex';
-    popup.style.display = 'block';
-    popup.innerHTML = '';
+function openModal() {
+    movieModal.classList.remove('hidden');
+    movieModal.classList.add('flex');
+    document.body.classList.add('overflow-hidden');
+    movieModalClose.focus();
+}
 
-    const image = document.createElement("img");
-    image.src = `https://image.tmdb.org/t/p/w1280${movie.poster_path}`;
-    image.classList.add('rounded-lg', 'w-64', 'mx-auto', 'md:mx-0', 'md:w-1/3');
-    imageContainer.appendChild(image);
+function closeModal() {
+    movieModal.classList.add('hidden');
+    movieModal.classList.remove('flex');
+    document.body.classList.remove('overflow-hidden');
+    movieModalContent.innerHTML = '';
+}
 
-    const information = document.createElement("div");
-    information.classList.add('md:ml-6', 'mt-4', 'md:mt-0', 'flex-1', 'flex', 'flex-col', 'justify-center');
+movieModalClose.addEventListener('click', closeModal);
+movieModal.addEventListener('click', (event) => {
+    // Cierra solo si se hace click en el fondo oscuro, no dentro del panel
+    if (event.target === movieModal) closeModal();
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !movieModal.classList.contains('hidden')) closeModal();
+});
 
-    const informationContent = [];
+async function openMovieDetail(movieId) {
+    const movie = await fetchDataPopUp(generateMovieURL(movieId))
+    if (!movie || !movie.id) return;
+    generateCardDetail(movie)
+}
 
-    const title = document.createElement("h2");
-    title.classList.add('text-4xl', 'font-bold', 'text-white', 'mb-2');
-    title.innerText = `${movie.original_title}`
-    informationContent.push(title)
+function generateCardDetail(movie) {
+    movieModalContent.innerHTML = '';
 
-    const subtitle = document.createElement("h2");
-    subtitle.classList.add('text-gray-400', 'italic', 'mb-4');
-    subtitle.innerText = `${movie.tagline}`
-    informationContent.push(subtitle)
+    // Imagen de fondo
+    const backdrop = createElement('div', 'relative h-48 overflow-hidden rounded-t-3xl bg-surface-light sm:h-72');
+    if (movie.backdrop_path) {
+        const backdropImage = createElement('img', 'h-full w-full object-cover');
+        backdropImage.src = `${BACKDROP_URL}${movie.backdrop_path}`;
+        backdropImage.alt = '';
+        backdrop.appendChild(backdropImage);
+    }
+    backdrop.appendChild(createElement('div', 'absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent'));
 
-    const favoriteButton = generateFavoriteButton(movie, ['mb-4']);
-    informationContent.push(favoriteButton)
+    // Póster + información
+    const body = createElement('div', 'relative -mt-24 flex flex-col gap-6 px-6 pb-8 sm:flex-row sm:px-8');
+    const poster = generatePoster(movie.poster_path, movie.title, 'w-36 shrink-0 self-center rounded-2xl shadow-2xl ring-1 ring-white/10 sm:w-48 sm:self-start');
 
-    const description = document.createElement("p");
-    description.classList.add('mb-4', 'text-white');
-    description.innerText = `${movie.overview}`
-    informationContent.push(description)
+    const information = createElement('div', 'flex-1 sm:pt-24');
 
-    const categories = document.createElement("div");
-    categories.classList.add('flex', 'flex-wrap', 'gap-2', 'mb-4');
+    const title = createElement('h2', 'text-3xl font-bold tracking-tight sm:text-4xl', movie.title);
+    title.id = 'movie-modal-title';
+    information.appendChild(title);
 
+    if (movie.original_title && movie.original_title !== movie.title) {
+        information.appendChild(createElement('p', 'mt-1 text-sm text-white/40', movie.original_title));
+    }
+
+    if (movie.tagline) {
+        information.appendChild(createElement('p', 'mt-2 italic text-brand-300', `“${movie.tagline}”`));
+    }
+
+    const actions = createElement('div', 'mt-4 flex items-center gap-3');
+    if (movie.vote_average) actions.appendChild(generateRatingBadge(movie.vote_average, 'px-3 py-1.5 text-sm'));
+    actions.appendChild(generateFavoriteButton(movie));
+    information.appendChild(actions);
+
+    const genres = createElement('div', 'mt-4 flex flex-wrap gap-2');
     movie.genres.forEach((genre) => {
-        const category = document.createElement("span");
-        category.classList.add('text-white', 'bg-blue-500', 'text-gray-900', 'rounded-full', 'px-2', 'py-1', 'text-xs');
-        category.innerText = `${genre.name}`
-        categories.appendChild(category)
-    })
-    informationContent.push(categories)
+        genres.appendChild(createElement('span', 'rounded-full border border-brand-400/30 bg-brand-500/10 px-3 py-1 text-xs font-medium text-brand-300', genre.name));
+    });
+    information.appendChild(genres);
 
-    const moreInformation = document.createElement("ul");
-    moreInformation.classList.add('mb-4');
+    information.appendChild(createElement('p', 'mt-5 leading-relaxed text-white/70', movie.overview || 'Sin descripción disponible.'));
 
-    const { release_date, budget, revenue, runtime, vote_average, vote_count } = movie;
+    const { release_date, budget, revenue, runtime, vote_count } = movie;
 
     const detailsInformation = [
-        { title: 'Fecha de salida', value: release_date },
-        { title: 'Duracion', value: `${runtime} min` },
-        { title: 'Presupuesto', value: `$${Number(budget).toLocaleString('es-ES')}` },
-        { title: 'Ganancias', value: `$${Number(revenue).toLocaleString('es-ES')}` },
-        { title: 'Puntuacion', value: `${vote_average.toFixed(2)}` },
-        { title: 'Cantidad de votos', value: vote_count },
+        { title: 'Estreno', value: formatDate(release_date) },
+        { title: 'Duración', value: runtime ? `${runtime} min` : 'Sin datos' },
+        { title: 'Votos', value: Number(vote_count).toLocaleString('es-AR') },
+        { title: 'Presupuesto', value: formatMoney(budget) },
+        { title: 'Recaudación', value: formatMoney(revenue) },
     ]
 
+    const stats = createElement('dl', 'mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3');
     detailsInformation.forEach((info) => {
-        const information = document.createElement("li");
-        information.classList.add('mb-4', 'text-white');
-        information.innerText = `${info.title}: ${info.value}`
-        moreInformation.appendChild(information)
+        const stat = createElement('div', 'rounded-2xl bg-white/5 p-4');
+        stat.append(
+            createElement('dt', 'text-xs uppercase tracking-wide text-white/40', info.title),
+            createElement('dd', 'mt-1 font-semibold text-white', info.value),
+        );
+        stats.appendChild(stat);
     })
+    information.appendChild(stats);
 
-    informationContent.push(moreInformation)
+    body.append(poster, information);
+    movieModalContent.append(backdrop, body);
 
-    informationContent.forEach((content) => {
-        information.appendChild(content)
-    })
-    imageContainer.appendChild(information);
-    popup.appendChild(imageContainer);
-
-    
-    closePopUp.addEventListener("click", async () => {
-        closePopUp.style.display = 'none';
-        popup.style.display = 'none';
-        imageContainer.innerHTML = '';
-    });
-
-}
-
-
-async function printInformation2(url) {
-    const movie = await fetchData(url)
-    generateCardDetail(movie)
+    openModal();
 }
 
 //INSTALL BUTTON

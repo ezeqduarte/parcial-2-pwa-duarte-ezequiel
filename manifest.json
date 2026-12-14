@@ -1,14 +1,14 @@
 {
   "name": "MovieBox - Tu portal a la magia del cine",
   "short_name": "MovieBox",
-  "description": "Descubrí, explorá y disfrutá de una amplia colección de películas de todos los géneros y épocas.",
+  "description": "Descubrí, explorá y guardá tus películas favoritas, incluso sin conexión.",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#020D13",
-  "theme_color": "#020D13",
+  "background_color": "#0B0B0F",
+  "theme_color": "#0B0B0F",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",
