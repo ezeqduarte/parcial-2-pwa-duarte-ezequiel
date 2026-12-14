@@ -1,4 +1,5 @@
-const STORE = 'v2.5.0';
+// Al cambiar algún archivo de la app, subir la versión para renovar la caché
+const CACHE_NAME = 'moviebox-v2.6.0';
 
 // Archivos necesarios para la carga inicial
 const FILES_LIST = [
@@ -29,24 +30,22 @@ const FILES_LIST = [
 ]
 
 async function precacheFiles() {
-    const cache = await caches.open(STORE);
+    const cache = await caches.open(CACHE_NAME);
 
     // Si falta algún archivo, falla la instalación (así no queda una app a medias)
     await cache.addAll(FILES_LIST);
 }
 
-self.addEventListener('install', (e) => {
-    console.log("Instalando...");
-    e.waitUntil(precacheFiles().then(() => self.skipWaiting()));
-})
+self.addEventListener('install', (event) => {
+    event.waitUntil(precacheFiles().then(() => self.skipWaiting()));
+});
 
-self.addEventListener('activate', (e) => {
-    console.log("Soy un service worker. Y estoy activado");
+self.addEventListener('activate', (event) => {
     // Borra las cachés de versiones anteriores
-    e.waitUntil(
+    event.waitUntil(
         caches.keys()
             .then((keys) => Promise.all(
-                keys.filter((key) => key !== STORE).map((key) => caches.delete(key))
+                keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
             ))
             .then(() => self.clients.claim())
     );
@@ -68,10 +67,10 @@ async function saveInCache(request, response) {
     // Solo guardamos respuestas correctas (o imágenes externas opacas)
     if (!response.ok && response.type !== 'opaque') return;
     try {
-        const cache = await caches.open(STORE);
+        const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response);
     } catch (error) {
-        console.log('fallo el put al cache', error);
+        console.warn('No se pudo guardar en la caché:', error);
     }
 }
 
@@ -102,8 +101,8 @@ async function cacheFirst(request) {
     return response;
 }
 
-self.addEventListener('fetch', (e) => {
-    const { request } = e;
+self.addEventListener('fetch', (event) => {
+    const { request } = event;
 
     // Los POST (publicar reseñas) van siempre directo a la red: no se cachean
     if (request.method !== 'GET') return;
@@ -113,9 +112,9 @@ self.addEventListener('fetch', (e) => {
     if (NETWORK_ONLY_HOSTS.includes(url.hostname)) return;
 
     if (NETWORK_FIRST_HOSTS.includes(url.hostname)) {
-        e.respondWith(networkFirst(request));
+        event.respondWith(networkFirst(request));
     } else {
-        e.respondWith(cacheFirst(request));
+        event.respondWith(cacheFirst(request));
     }
-})
+});
 

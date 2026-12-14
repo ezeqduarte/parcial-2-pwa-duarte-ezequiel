@@ -67,7 +67,7 @@ async function logout() {
     }
 }
 
-//UI DEL HEADER
+// ===== ÁREA DE USUARIO DEL HEADER =====
 function generateAvatar(user, sizeClass = 'h-8 w-8') {
     if (user.photoURL) {
         const image = createElement('img', `${sizeClass} rounded-full object-cover`);
@@ -145,7 +145,7 @@ function renderAuthArea() {
     authArea.appendChild(currentUser ? generateUserMenu(currentUser) : generateLoginLink());
 }
 
-//INICIO
+// ===== INICIO =====
 if (isFirebaseLoaded) {
     firebase.initializeApp(FIREBASE_CONFIG);
     auth = firebase.auth();

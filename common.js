@@ -1,9 +1,9 @@
 // Código compartido entre index.html y detail.html
 
-const API_URL = `https://api.themoviedb.org/3/movie`
-const POSTER_URL = 'https://image.tmdb.org/t/p/w500'
-const BACKDROP_URL = 'https://image.tmdb.org/t/p/w1280'
-const options = {
+const API_URL = 'https://api.themoviedb.org/3/movie';
+const POSTER_URL = 'https://image.tmdb.org/t/p/w500';
+const BACKDROP_URL = 'https://image.tmdb.org/t/p/w1280';
+const TMDB_REQUEST_OPTIONS = {
     method: 'GET',
     headers: {
         accept: 'application/json',
@@ -18,7 +18,7 @@ const CATEGORIES = [
     { name: 'Favoritos', id: 'favorites' },
 ];
 
-//HELPERS
+// ===== HELPERS =====
 // Crea un elemento con clases y texto en una sola línea
 function createElement(tag, className = '', text = '') {
     const element = document.createElement(tag);
@@ -39,7 +39,7 @@ function formatDate(date) {
     return date ? new Date(`${date}T00:00:00`).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Sin datos';
 }
 
-//TOAST
+// ===== AVISOS (TOAST) =====
 const toastContainer = document.getElementById('toast-container');
 
 const TOAST_STYLES = {
@@ -85,12 +85,12 @@ function showToast(message, type = 'info', duration = 4000) {
     setTimeout(() => removeToast(toast), duration);
 }
 
-//FETCH
+// ===== PETICIONES A LA API =====
 // Hace el GET y avisa al usuario si falla (sin conexión, error del servidor, etc.).
 // Si errorMessage es null, falla en silencio.
 async function requestJSON(url, errorMessage) {
     try {
-        const data = await fetch(url, options)
+        const data = await fetch(url, TMDB_REQUEST_OPTIONS)
             .then((response) => {
                 if (!response.ok) throw new Error(`Error HTTP ${response.status}`);
                 return response.json();
@@ -106,29 +106,29 @@ async function requestJSON(url, errorMessage) {
     }
 }
 
-function generateURL(filter) {
+function getCategoryURL(filter) {
     return `${API_URL}/${filter}`
 }
 
-function generateMovieURL(movieId) {
+function getMovieURL(movieId) {
     return `${API_URL}/${movieId}`
 }
 
 async function fetchMovies(category) {
-    const data = await requestJSON(generateURL(category), 'No pudimos cargar las películas.');
+    const data = await requestJSON(getCategoryURL(category), 'No pudimos cargar las películas.');
     return data ? data.results : null;
 }
 
 async function fetchMovieDetail(movieId) {
-    return requestJSON(generateMovieURL(movieId), 'No pudimos cargar el detalle de la película.');
+    return requestJSON(getMovieURL(movieId), 'No pudimos cargar el detalle de la película.');
 }
 
 async function fetchRecommendations(movieId) {
-    const data = await requestJSON(`${generateMovieURL(movieId)}/recommendations`, null);
+    const data = await requestJSON(`${getMovieURL(movieId)}/recommendations`, null);
     return data ? data.results : null;
 }
 
-//FAVORITES (localStorage)
+// ===== FAVORITOS (localStorage) =====
 const FAVORITES_KEY = 'moviebox-favorites';
 const HEART_PATH = 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z';
 
@@ -201,7 +201,7 @@ function generateFavoriteButton(movie, extraClasses = []) {
     return button;
 }
 
-//CARDS
+// ===== TARJETAS =====
 function generateRatingBadge(voteAverage, extraClasses = '') {
     const badge = createElement('span', `inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-xs font-semibold text-white backdrop-blur ${extraClasses}`);
     badge.innerHTML = '<svg class="h-3.5 w-3.5 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" /></svg>';
@@ -264,7 +264,7 @@ function generateSkeletonCard() {
     return skeleton;
 }
 
-//CONNECTION STATUS (online / offline)
+// ===== ESTADO DE LA CONEXIÓN (online / offline) =====
 const offlineIndicator = document.getElementById('offline-indicator');
 
 function updateConnectionStatus() {
@@ -286,13 +286,8 @@ if (!navigator.onLine) {
     showToast('Estás sin conexión. Algunas secciones pueden no estar disponibles.', 'warning', 6000);
 }
 
-//SW
-if (navigator.serviceWorker) {
-    navigator.serviceWorker.register('serviceWorker.js')
-    .then(()=>{
-        console.log('se registro el SW');
-    })
-    .catch((error)=> {
-        console.log('falló el SW y error es => ', error);
-    })
+// ===== SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+        .catch((error) => console.error('No se pudo registrar el Service Worker:', error));
 }

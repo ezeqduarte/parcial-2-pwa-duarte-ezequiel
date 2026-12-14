@@ -53,7 +53,7 @@
   <main class="mx-auto max-w-7xl px-4 pb-32 sm:px-6">
 
     <!-- Inicio -->
-    <section id="welcome-div" class="flex min-h-[calc(100vh-8rem)] flex-col justify-center py-16">
+    <section id="welcome-section" class="flex min-h-[calc(100vh-8rem)] flex-col justify-center py-16">
       <span class="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-brand-400/30 bg-brand-500/10 px-3 py-1 text-xs font-medium text-brand-300">
         <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span>
         Instalala y usala sin conexión
@@ -70,7 +70,7 @@
           class="rounded-full bg-brand-500 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600">
           Explorar películas
         </button>
-        <button id="installButton" type="button"
+        <button id="install-button" type="button"
           class="hidden inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 font-semibold text-white transition hover:bg-white/10">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
@@ -102,7 +102,7 @@
     <!-- Listado de películas -->
     <section id="movies-view" class="hidden py-8">
       <h2 id="movies-title" class="mb-6 text-2xl font-bold tracking-tight sm:text-3xl"></h2>
-      <div id="movies-section" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"></div>
+      <div id="movies-grid" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"></div>
     </section>
   </main>
 

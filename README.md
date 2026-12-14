@@ -46,7 +46,7 @@ Realizar una aplicación web que funciona completamente offline.
 ### Para llegar al 10
 
 - [x] Uso apropiado de GitHub para registro de cambios (commit a commit)
-- [ ] Uso apropiado de convenciones de nomenclatura JS y estilos
+- [x] Uso apropiado de convenciones de nomenclatura JS y estilos
 - [x] Uso de Firebase Auth y Firebase Firestore
 - [x] Debe haber algún formulario que esté validado
 
@@ -93,3 +93,25 @@ Invoke-RestMethod -Method Post -ContentType 'application/json' -Body $body -Uri 
 La respuesta esperada es un error `403 PERMISSION_DENIED`.
 
 Si cambiás `firestore.rules`, pegá el contenido en **Firestore Database → Reglas** de la consola y tocá **Publicar**.
+
+## Convenciones de nombres
+
+| Qué | Convención | Ejemplos |
+|---|---|---|
+| Archivos | kebab-case | `service-worker.js`, `firebase-config.js`, `index.css` |
+| Ids y clases CSS | kebab-case | `#movies-grid`, `#install-button`, `.auth-input`, `.field-error` |
+| Variables y funciones JS | camelCase | `currentCategory`, `showToast()`, `fetchMovieDetail()` |
+| Constantes fijas | UPPER_SNAKE_CASE | `API_URL`, `CACHE_NAME`, `TMDB_REQUEST_OPTIONS`, `REVIEW_RULES` |
+| Booleanos | prefijo `is` | `isMovieLoaded`, `isAuthReady`, `isProcessing` |
+
+Prefijos de funciones según lo que hacen:
+
+- `get...` devuelve un dato o una URL (`getFavorites`, `getDetailURL`, `getLoginURL`).
+- `fetch...` / `post...` hacen una petición a una API (`fetchMovies`, `fetchReviews`, `postReview`).
+- `generate...` crea y devuelve un elemento del DOM sin insertarlo (`generateCard`, `generateReviewForm`).
+- `print...` / `render...` dibujan en la página (`printCards`, `printMovie`, `renderAuthArea`).
+- `show...` / `hide...` muestran u ocultan algo (`showView`, `showToast`, `hideInstallButton`).
+- `validate...` devuelven los errores de un formulario (`validateReview`, `validateRegister`).
+
+Estilo del código: comillas simples, punto y coma al final de cada sentencia, `const` por defecto y `let`
+solo si el valor cambia, `===` para comparar, y comentarios en español con secciones `// ===== NOMBRE =====`.

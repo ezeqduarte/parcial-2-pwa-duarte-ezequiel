@@ -34,7 +34,7 @@ function parseReview(document) {
     };
 }
 
-//API
+// ===== API (Firestore) =====
 async function fetchReviews(movieId) {
     try {
         const data = await fetch(`${getReviewsURL(movieId)}&pageSize=100`)
@@ -83,7 +83,7 @@ async function postReview(movieId, review, user) {
     return parseReview(await response.json());
 }
 
-//VALIDACIÓN (front)
+// ===== VALIDACIÓN (front) =====
 // El nombre sale de la cuenta del usuario, así que acá se validan la puntuación y el comentario
 function validateReview({ rating, comment }) {
     const errors = {};
@@ -101,7 +101,7 @@ function validateReview({ rating, comment }) {
     return errors;
 }
 
-//UI
+// ===== INTERFAZ =====
 function generateStars(rating, sizeClass = 'h-4 w-4') {
     const stars = createElement('div', 'flex items-center gap-0.5');
     stars.setAttribute('aria-label', `${rating} de 5 estrellas`);

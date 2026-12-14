@@ -15,7 +15,7 @@ const NAME_RULES = { min: 2, max: 40 };
 // Mientras se procesa un ingreso no redirigimos solos (por ejemplo, para guardar el nombre al registrarse)
 let isProcessing = false;
 
-//REDIRECCIÓN
+// ===== REDIRECCIÓN =====
 // Solo se permite volver a páginas propias (ej: detail.html?id=550), nunca a otro sitio
 function getRedirectURL() {
     const redirect = new URLSearchParams(window.location.search).get('redirect') || '';
@@ -31,7 +31,7 @@ onUserChange((user) => {
     if (user && !isProcessing) goToRedirect();
 });
 
-//PESTAÑAS
+// ===== PESTAÑAS =====
 const TAB_ACTIVE_CLASSES = ['bg-brand-500', 'text-white', 'shadow-lg', 'shadow-brand-500/30'];
 const TAB_INACTIVE_CLASSES = ['text-white/60', 'hover:text-white'];
 
@@ -54,7 +54,7 @@ loginTab.addEventListener('click', () => showTab('login'));
 registerTab.addEventListener('click', () => showTab('register'));
 showTab(window.location.hash === '#registro' ? 'register' : 'login');
 
-//VALIDACIÓN
+// ===== VALIDACIÓN =====
 function validateEmail(email) {
     if (!email) return 'Escribí tu email.';
     if (!EMAIL_REGEX.test(email)) return 'El email no tiene un formato válido (ej: nombre@mail.com).';
@@ -124,7 +124,7 @@ function enableLiveValidation(form, prefix, validate) {
 enableLiveValidation(loginForm, 'login', validateLogin);
 enableLiveValidation(registerForm, 'register', validateRegister);
 
-//ENVÍO
+// ===== ENVÍO =====
 function setLoading(form, isLoading, text) {
     const button = form.querySelector('button[type="submit"]');
     if (!button.dataset.text) button.dataset.text = button.textContent;

@@ -5,7 +5,7 @@ const movieDetail = document.getElementById('movie-detail');
 const movieId = new URLSearchParams(window.location.search).get('id');
 let isMovieLoaded = false;
 
-//NAVBAR (links al inicio con la categoría elegida)
+// ===== NAVEGACIÓN (links al inicio con la categoría elegida) =====
 const navbar = document.getElementById('navbar');
 
 CATEGORIES.forEach((category) => {
@@ -33,7 +33,7 @@ function generateBackButton() {
     return button;
 }
 
-//ESTADOS
+// ===== ESTADOS =====
 function printLoading() {
     movieDetail.innerHTML = '';
 
@@ -74,7 +74,7 @@ function printError(message) {
     movieDetail.appendChild(container);
 }
 
-//DETALLE
+// ===== DETALLE =====
 function printMovie(movie) {
     movieDetail.innerHTML = '';
     document.title = `${movie.title} · MovieBox`;
@@ -140,7 +140,7 @@ function printMovie(movie) {
             createElement('dd', 'mt-1 font-semibold text-white', info.value),
         );
         stats.appendChild(stat);
-    })
+    });
     information.appendChild(stats);
 
     body.append(poster, information);

@@ -3,22 +3,22 @@
 
 const moviesView = document.getElementById('movies-view');
 const moviesTitle = document.getElementById('movies-title');
-const moviesContainer = document.getElementById('movies-section');
+const moviesGrid = document.getElementById('movies-grid');
 let currentCategory = null;
 
-//LISTADO
+// ===== LISTADO =====
 function printSkeletons(amount = 10) {
-    moviesContainer.innerHTML = '';
+    moviesGrid.innerHTML = '';
     for (let i = 0; i < amount; i++) {
-        moviesContainer.appendChild(generateSkeletonCard());
+        moviesGrid.appendChild(generateSkeletonCard());
     }
 }
 
 function printEmptyState(message) {
-    moviesContainer.innerHTML = '';
+    moviesGrid.innerHTML = '';
     const emptyState = createElement('div', 'col-span-full rounded-3xl border border-dashed border-white/10 px-6 py-16 text-center');
     emptyState.appendChild(createElement('p', 'text-lg text-white/60', message));
-    moviesContainer.appendChild(emptyState);
+    moviesGrid.appendChild(emptyState);
 }
 
 async function printCards(type) {
@@ -39,10 +39,10 @@ async function printCards(type) {
         return;
     }
 
-    moviesContainer.innerHTML = '';
+    moviesGrid.innerHTML = '';
     movies.forEach((movie) => {
-        moviesContainer.appendChild(generateCard(movie))
-    })
+        moviesGrid.appendChild(generateCard(movie));
+    });
 }
 
 // Si se quita un favorito estando en la lista de favoritos, la redibuja
@@ -56,9 +56,9 @@ window.addEventListener('online', () => {
 });
 
 
-//NAVBAR
+// ===== NAVEGACIÓN PRINCIPAL =====
 const navbar = document.getElementById('navbar');
-const welcomeDiv = document.getElementById('welcome-div')
+const welcomeSection = document.getElementById('welcome-section');
 const aboutSection = document.getElementById('about-section')
 const VIEWS = ['home', 'about', ...CATEGORIES.map((category) => category.id)];
 
@@ -83,7 +83,7 @@ function highlightActiveLinks(viewId) {
 
 // Muestra la vista pedida: 'home', 'about' o una categoría de películas
 function showView(viewId) {
-    welcomeDiv.classList.toggle('hidden', viewId !== 'home');
+    welcomeSection.classList.toggle('hidden', viewId !== 'home');
     aboutSection.classList.toggle('hidden', viewId !== 'about');
     moviesView.classList.toggle('hidden', viewId === 'home' || viewId === 'about');
 
@@ -115,7 +115,7 @@ CATEGORIES.forEach((category) => {
 document.getElementById('brand-link').addEventListener('click', () => showView('home'));
 document.getElementById('explore-button').addEventListener('click', () => showView('popular'));
 
-//SECONDARY NAV
+// ===== NAVEGACIÓN SECUNDARIA =====
 document.querySelectorAll('#secondary-nav button').forEach((button) => {
     button.addEventListener('click', () => showView(button.dataset.view));
 });
@@ -127,8 +127,8 @@ if (VIEWS.includes(initialView)) {
 }
 
 
-//INSTALL BUTTON
-const installButton = document.getElementById('installButton');
+// ===== BOTÓN DE INSTALACIÓN =====
+const installButton = document.getElementById('install-button');
 let deferredInstallPrompt = null;
 
 function isAppInstalled() {
@@ -155,7 +155,7 @@ installButton.addEventListener('click', async () => {
 
     deferredInstallPrompt.prompt();
     const { outcome } = await deferredInstallPrompt.userChoice;
-    console.log('Resultado de la instalación => ', outcome);
+    if (outcome === 'accepted') showToast('¡Instalando MovieBox!', 'success');
 
     deferredInstallPrompt = null;
     hideInstallButton();
