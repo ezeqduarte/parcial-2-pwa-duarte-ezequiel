@@ -52,8 +52,24 @@ Realizar una aplicación web que funciona completamente offline.
 
 ### Plus
 
-- [ ] Despliegue a entorno productivo (por ejemplo Firebase Hosting o Vercel)
+- [x] Despliegue a entorno productivo (por ejemplo Firebase Hosting o Vercel) → https://moviebox-pwa.web.app
 - [x] Incluir un login funcional con Firebase Auth y Firebase Firestore
+
+## Despliegue (Firebase Hosting)
+
+La app está publicada en **https://moviebox-pwa.web.app** (plan gratuito Spark).
+
+`firebase.json` publica la carpeta del proyecto, sin los archivos que no son de la app (README, consignas,
+reglas, `.git`, archivos ocultos), y le indica al navegador que no guarde en caché `service-worker.js`
+para que las actualizaciones lleguen enseguida.
+
+Para publicar una versión nueva (subí antes `CACHE_NAME` en `service-worker.js`):
+
+```powershell
+npm install -g firebase-tools
+firebase login
+firebase deploy --only hosting
+```
 
 ## Firebase
 
