@@ -47,37 +47,49 @@ Realizar una aplicación web que funciona completamente offline.
 
 - [x] Uso apropiado de GitHub para registro de cambios (commit a commit)
 - [ ] Uso apropiado de convenciones de nomenclatura JS y estilos
-- [ ] Uso de Firebase Auth y Firebase Firestore
+- [x] Uso de Firebase Auth y Firebase Firestore
 - [x] Debe haber algún formulario que esté validado
 
 ### Plus
 
 - [ ] Despliegue a entorno productivo (por ejemplo Firebase Hosting o Vercel)
-- [ ] Incluir un login funcional con Firebase Auth y Firebase Firestore
+- [x] Incluir un login funcional con Firebase Auth y Firebase Firestore
 
-## Configuración de Firebase (reseñas)
+## Firebase
 
-Las reseñas de cada película se guardan en **Firebase Firestore** usando su API REST:
-`GET` para listarlas y `POST` para publicar una nueva (ver `reviews.js`).
+El proyecto de Firebase es **moviebox-pwa** (plan gratuito Spark). Los datos de conexión están en
+`firebase-config.js`.
 
-1. Entrá a la [consola de Firebase](https://console.firebase.google.com) y creá un proyecto.
-2. En **Compilación → Firestore Database**, creá la base de datos (en modo producción).
-3. En la pestaña **Reglas**, pegá el contenido de `firestore.rules` y tocá **Publicar**.
-4. En **Configuración del proyecto → General → Tus apps**, agregá una **app web** y copiá
-   `apiKey` y `projectId` en `firebase-config.js`.
-5. Subí la versión de `STORE` en `serviceWorker.js` para que se actualice la caché.
+### Login (Firebase Auth)
+
+- `login.html` / `login.js`: ingreso con email y contraseña, registro, recuperar contraseña y acceso con Google.
+  Los formularios se validan en el front (formato de email, contraseña de 6+ caracteres con letras y números,
+  confirmación de contraseña y nombre de 2 a 40 caracteres).
+- `auth.js`: mantiene la sesión (también sin conexión) y dibuja en el header el botón "Ingresar" o el menú de la cuenta.
+- En la consola de Firebase están habilitados los métodos **Correo electrónico/contraseña** y **Google**, y
+  `127.0.0.1` está en los dominios autorizados (para probar con Live Server).
+
+### Reseñas (Firestore)
+
+Las reseñas de cada película se guardan en **Firebase Firestore** usando su API REST (ver `reviews.js`):
+`GET` para listarlas (público) y `POST` para publicar una nueva, enviando el token del usuario logueado.
 
 ### Validación en el back
 
-`firestore.rules` valida cada reseña en el servidor: solo acepta los campos `name` (2 a 40
-caracteres), `rating` (entero de 1 a 5), `comment` (10 a 500 caracteres) y `createdAt` (la fecha
-del envío). Si algo no cumple, Firestore responde **403** y no guarda nada.
+`firestore.rules` valida cada reseña en el servidor:
 
-Para probarlo salteando la validación del formulario, en PowerShell (reemplazá `PROJECT_ID` y `API_KEY`):
+- Hay que tener **sesión iniciada**, y `userId` tiene que ser el del usuario logueado.
+- Solo acepta los campos `userId`, `name` (2 a 40 caracteres), `rating` (entero de 1 a 5),
+  `comment` (10 a 500 caracteres) y `createdAt` (la fecha del envío, ±5 minutos).
+- Nadie puede editar ni borrar reseñas.
+
+Si algo no cumple, Firestore responde **403** y no guarda nada. Para probarlo salteando la app, en PowerShell:
 
 ```powershell
-$body = '{"fields":{"name":{"stringValue":"A"},"rating":{"integerValue":"9"},"comment":{"stringValue":"corto"},"createdAt":{"timestampValue":"2020-01-01T00:00:00Z"}}}'
-Invoke-RestMethod -Method Post -ContentType 'application/json' -Body $body -Uri 'https://firestore.googleapis.com/v1/projects/PROJECT_ID/databases/(default)/documents/movies/550/reviews?key=API_KEY'
+$body = '{"fields":{"userId":{"stringValue":"otro"},"name":{"stringValue":"A"},"rating":{"integerValue":"9"},"comment":{"stringValue":"corto"},"createdAt":{"timestampValue":"2020-01-01T00:00:00Z"}}}'
+Invoke-RestMethod -Method Post -ContentType 'application/json' -Body $body -Uri 'https://firestore.googleapis.com/v1/projects/moviebox-pwa/databases/(default)/documents/movies/550/reviews?key=AIzaSyCQopyuiCbWzuoeOH25y9HnXsI1FvswYfA'
 ```
 
 La respuesta esperada es un error `403 PERMISSION_DENIED`.
+
+Si cambiás `firestore.rules`, pegá el contenido en **Firestore Database → Reglas** de la consola y tocá **Publicar**.

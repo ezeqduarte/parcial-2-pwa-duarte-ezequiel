@@ -1,16 +1,22 @@
-const STORE = 'v2.4.0';
+const STORE = 'v2.5.0';
 
 // Archivos necesarios para la carga inicial
 const FILES_LIST = [
     './',
     'index.html',
     'detail.html',
+    'login.html',
     'index.css',
     'common.js',
     'index.js',
     'detail.js',
+    'login.js',
+    'auth.js',
     'firebase-config.js',
     'reviews.js',
+    // SDK de Firebase (Auth): se guarda para que la app y la sesión funcionen sin conexión
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
     'tailwind.js',
     'tailwind.config.js',
     'manifest.json',
@@ -48,6 +54,15 @@ self.addEventListener('activate', (e) => {
 
 // Datos que cambian seguido: primero la red, y la caché solo si no hay conexión
 const NETWORK_FIRST_HOSTS = ['api.themoviedb.org', 'firestore.googleapis.com'];
+
+// Inicio de sesión (Firebase Auth / Google): siempre directo a la red, nunca se cachea
+const NETWORK_ONLY_HOSTS = [
+    'identitytoolkit.googleapis.com',
+    'securetoken.googleapis.com',
+    'apis.google.com',
+    'accounts.google.com',
+    'moviebox-pwa.firebaseapp.com',
+];
 
 async function saveInCache(request, response) {
     // Solo guardamos respuestas correctas (o imágenes externas opacas)
@@ -95,6 +110,7 @@ self.addEventListener('fetch', (e) => {
 
     const url = new URL(request.url);
     if (!url.protocol.startsWith('http')) return;
+    if (NETWORK_ONLY_HOSTS.includes(url.hostname)) return;
 
     if (NETWORK_FIRST_HOSTS.includes(url.hostname)) {
         e.respondWith(networkFirst(request));

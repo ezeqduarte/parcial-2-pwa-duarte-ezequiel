@@ -38,14 +38,9 @@
         Sin conexión
       </span>
 
-      <button type="button"
-        class="flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:border-brand-400/60 hover:text-white">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21a8 8 0 0 1 16 0" />
-        </svg>
-        Ingresar
-      </button>
+
+        <!-- Área de usuario: "Ingresar" o el menú de la cuenta (lo dibuja auth.js) -->
+        <div id="auth-area" class="flex min-h-[2.5rem] items-center"></div>
       </div>
     </div>
   </header>
@@ -140,7 +135,11 @@
     </div>
   </nav>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="common.js"></script>
+  <script src="auth.js"></script>
   <script src="index.js"></script>
 </body>
 

@@ -8,8 +8,10 @@ service cloud.firestore {
     function isValidReview(movieId, review) {
       return movieId.matches('^[0-9]+$')
         // Solo estos campos, todos obligatorios
-        && review.keys().hasAll(['name', 'rating', 'comment', 'createdAt'])
-        && review.keys().hasOnly(['name', 'rating', 'comment', 'createdAt'])
+        && review.keys().hasAll(['userId', 'name', 'rating', 'comment', 'createdAt'])
+        && review.keys().hasOnly(['userId', 'name', 'rating', 'comment', 'createdAt'])
+        // Autor: tiene que ser el usuario logueado (nadie puede publicar a nombre de otro)
+        && review.userId == request.auth.uid
         // Nombre: texto de 2 a 40 caracteres
         && review.name is string
         && review.name.trim().size() >= 2
@@ -28,10 +30,11 @@ service cloud.firestore {
         && review.createdAt < request.time + duration.value(5, 'm');
     }
 
-    // Reseñas de cada película: cualquiera puede leer y crear, nadie puede editar ni borrar
+    // Reseñas de cada película: cualquiera puede leerlas, solo usuarios logueados pueden crearlas,
+    // y nadie puede editarlas ni borrarlas
     match /movies/{movieId}/reviews/{reviewId} {
       allow read: if true;
-      allow create: if isValidReview(movieId, request.resource.data);
+      allow create: if request.auth != null && isValidReview(movieId, request.resource.data);
       allow update, delete: if false;
     }
 

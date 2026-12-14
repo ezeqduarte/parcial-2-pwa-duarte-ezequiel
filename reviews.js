@@ -1,7 +1,7 @@
 // Reseñas de películas guardadas en Firebase Firestore (API REST).
-// - GET  → lista las reseñas de una película
-// - POST → publica una reseña nueva (Firestore la valida con las reglas de firestore.rules)
-// Usa firebase-config.js y las funciones compartidas de common.js
+// - GET  → lista las reseñas de una película (público)
+// - POST → publica una reseña nueva con el usuario logueado (Firestore la valida con firestore.rules)
+// Usa firebase-config.js, auth.js y las funciones compartidas de common.js
 
 const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
 
@@ -53,10 +53,14 @@ async function fetchReviews(movieId) {
     }
 }
 
-async function postReview(movieId, review) {
+async function postReview(movieId, review, user) {
+    // El token de Firebase Auth le dice a Firestore quién publica (request.auth en las reglas)
+    const token = await user.getIdToken();
+
     const body = {
         fields: {
-            name: { stringValue: review.name },
+            userId: { stringValue: user.uid },
+            name: { stringValue: getUserName(user) },
             rating: { integerValue: String(review.rating) },
             comment: { stringValue: review.comment },
             createdAt: { timestampValue: new Date().toISOString() },
@@ -65,7 +69,10 @@ async function postReview(movieId, review) {
 
     const response = await fetch(getReviewsURL(movieId), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(body),
     });
 
@@ -77,14 +84,9 @@ async function postReview(movieId, review) {
 }
 
 //VALIDACIÓN (front)
-function validateReview({ name, rating, comment }) {
+// El nombre sale de la cuenta del usuario, así que acá se validan la puntuación y el comentario
+function validateReview({ rating, comment }) {
     const errors = {};
-
-    if (name.length < REVIEW_RULES.name.min) {
-        errors.name = `Escribí tu nombre (mínimo ${REVIEW_RULES.name.min} caracteres).`;
-    } else if (name.length > REVIEW_RULES.name.max) {
-        errors.name = `El nombre puede tener hasta ${REVIEW_RULES.name.max} caracteres.`;
-    }
 
     if (!Number.isInteger(rating) || rating < REVIEW_RULES.rating.min || rating > REVIEW_RULES.rating.max) {
         errors.rating = 'Elegí una puntuación de 1 a 5 estrellas.';
@@ -218,18 +220,33 @@ function showFieldError(form, field, message) {
     error.classList.toggle('hidden', !message);
 }
 
-function generateReviewForm(movieId, onPublished) {
+// Sin sesión: invita a ingresar para poder opinar
+function generateLoginPrompt() {
+    const card = createElement('div', 'flex flex-col items-center rounded-3xl border border-white/10 bg-surface/80 p-8 text-center');
+    card.innerHTML = '<svg class="mb-4 h-10 w-10 text-brand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>';
+    card.append(
+        createElement('h3', 'text-xl font-bold', '¿Ya la viste?'),
+        createElement('p', 'mt-2 text-white/60', 'Ingresá a tu cuenta para dejar tu reseña y puntuar esta película.'),
+    );
+
+    const link = createElement('a', 'mt-6 rounded-full bg-brand-500 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600', 'Ingresar para opinar');
+    link.href = `${getLoginURL()}`;
+    card.appendChild(link);
+    return card;
+}
+
+function generateReviewForm(movieId, user, onPublished) {
     const form = createElement('form', 'space-y-5 rounded-3xl border border-white/10 bg-surface/80 p-6 sm:p-8');
     form.noValidate = true; // La validación la hacemos nosotros para mostrar mensajes propios
 
     form.appendChild(createElement('h3', 'text-xl font-bold', 'Dejá tu reseña'));
 
-    const nameInput = createElement('input', INPUT_CLASS);
-    nameInput.type = 'text';
-    nameInput.name = 'name';
-    nameInput.maxLength = REVIEW_RULES.name.max;
-    nameInput.placeholder = 'Tu nombre';
-    nameInput.autocomplete = 'name';
+    // Muestra con qué cuenta se va a publicar
+    const author = createElement('div', 'flex items-center gap-3 rounded-2xl bg-white/5 p-3');
+    const authorText = createElement('p', 'text-sm text-white/60', 'Publicás como ');
+    authorText.appendChild(createElement('strong', 'font-semibold text-white', getUserName(user)));
+    author.append(generateAvatar(user, 'h-9 w-9 shrink-0'), authorText);
+    form.appendChild(author);
 
     const commentInput = createElement('textarea', `${INPUT_CLASS} min-h-32 resize-y`);
     commentInput.name = 'comment';
@@ -247,10 +264,9 @@ function generateReviewForm(movieId, onPublished) {
     const submitButton = createElement('button', 'w-full rounded-full bg-brand-500 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto', 'Publicar reseña');
     submitButton.type = 'submit';
 
-    form.append(generateField('review-name', 'Nombre', nameInput), generateRatingInput(), commentField, submitButton);
+    form.append(generateRatingInput(), commentField, submitButton);
 
     const getFormData = () => ({
-        name: nameInput.value.trim(),
         rating: Number(form.querySelector('input[name="rating"]:checked')?.value || 0),
         comment: commentInput.value.trim(),
     });
@@ -259,7 +275,7 @@ function generateReviewForm(movieId, onPublished) {
 
     const renderErrors = () => {
         const errors = validateReview(getFormData());
-        ['name', 'rating', 'comment'].forEach((field) => showFieldError(form, field, errors[field]));
+        ['rating', 'comment'].forEach((field) => showFieldError(form, field, errors[field]));
         return errors;
     };
 
@@ -288,14 +304,14 @@ function generateReviewForm(movieId, onPublished) {
         submitButton.textContent = 'Publicando...';
 
         try {
-            await postReview(movieId, getFormData());
+            await postReview(movieId, getFormData(), user);
             showToast('¡Gracias! Tu reseña se publicó.', 'success');
 
             form.reset();
             wasSubmitted = false;
             counter.textContent = `0/${REVIEW_RULES.comment.max}`;
             form.querySelector('#review-rating').dispatchEvent(new Event('change'));
-            ['name', 'rating', 'comment'].forEach((field) => showFieldError(form, field, ''));
+            ['rating', 'comment'].forEach((field) => showFieldError(form, field, ''));
 
             onPublished();
         } catch (error) {
@@ -324,12 +340,21 @@ function generateReviewsSection(movieId) {
         return section;
     }
 
-    const layout = createElement('div', 'grid gap-8 lg:grid-cols-[2fr_3fr]');
+    const layout = createElement('div', 'grid items-start gap-8 lg:grid-cols-[2fr_3fr]');
+    const formArea = createElement('div');
     const list = createElement('ul', 'space-y-4');
     list.setAttribute('aria-live', 'polite');
 
-    layout.append(generateReviewForm(movieId, () => loadReviews(list, movieId)), list);
+    layout.append(formArea, list);
     section.appendChild(layout);
+
+    // Con sesión se muestra el formulario; sin sesión, la invitación a ingresar
+    onUserChange((user) => {
+        formArea.innerHTML = '';
+        formArea.appendChild(user
+            ? generateReviewForm(movieId, user, () => loadReviews(list, movieId))
+            : generateLoginPrompt());
+    });
 
     loadReviews(list, movieId);
 
