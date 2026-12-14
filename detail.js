@@ -187,6 +187,7 @@ async function loadMovie() {
 
     isMovieLoaded = true;
     printMovie(movie);
+    movieDetail.appendChild(generateReviewsSection(movie.id));
     printRecommendations(movie.id);
 }
 

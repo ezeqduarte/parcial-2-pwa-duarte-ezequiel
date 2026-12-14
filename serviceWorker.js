@@ -1,4 +1,4 @@
-const STORE = 'v2.2.0';
+const STORE = 'v2.4.0';
 
 // Archivos necesarios para la carga inicial
 const FILES_LIST = [
@@ -9,6 +9,8 @@ const FILES_LIST = [
     'common.js',
     'index.js',
     'detail.js',
+    'firebase-config.js',
+    'reviews.js',
     'tailwind.js',
     'tailwind.config.js',
     'manifest.json',
@@ -44,30 +46,60 @@ self.addEventListener('activate', (e) => {
     );
 });
 
-self.addEventListener('fetch', (e) => {
-    console.log("cache dinamica")
-    const { request } = e;
+// Datos que cambian seguido: primero la red, y la caché solo si no hay conexión
+const NETWORK_FIRST_HOSTS = ['api.themoviedb.org', 'firestore.googleapis.com'];
 
+async function saveInCache(request, response) {
+    // Solo guardamos respuestas correctas (o imágenes externas opacas)
+    if (!response.ok && response.type !== 'opaque') return;
+    try {
+        const cache = await caches.open(STORE);
+        await cache.put(request, response);
+    } catch (error) {
+        console.log('fallo el put al cache', error);
+    }
+}
+
+// Caché dinámica "red primero": datos de las APIs (películas y reseñas)
+async function networkFirst(request) {
+    try {
+        const response = await fetch(request);
+        saveInCache(request, response.clone());
+        return response;
+    } catch (error) {
+        const cachedResponse = await caches.match(request);
+        if (cachedResponse) return cachedResponse;
+        throw error;
+    }
+}
+
+// Caché dinámica "caché primero": archivos de la app e imágenes
+async function cacheFirst(request) {
     // Para las páginas (detail.html?id=123, index.html?view=favorites) se ignora el ?query:
     // así sirve el HTML precacheado aunque esa URL exacta nunca se haya visitado
     const matchOptions = request.mode === 'navigate' ? { ignoreSearch: true } : {};
 
-    const cachedResponse = caches.match(request, matchOptions).then(async (response) => {
-        if(response) return response;
-        
-        const newResponse = await fetch(request);
-        const cache = await caches.open(STORE);
+    const cachedResponse = await caches.match(request, matchOptions);
+    if (cachedResponse) return cachedResponse;
 
-        console.log(cache);
-        try {
-            await cache.put(request, newResponse.clone())
-        } catch (error) {
-            console.log('fallo el put al cache');            
-        }
+    const response = await fetch(request);
+    saveInCache(request, response.clone());
+    return response;
+}
 
-        return newResponse;
-    })
+self.addEventListener('fetch', (e) => {
+    const { request } = e;
 
-    e.respondWith(cachedResponse);
+    // Los POST (publicar reseñas) van siempre directo a la red: no se cachean
+    if (request.method !== 'GET') return;
+
+    const url = new URL(request.url);
+    if (!url.protocol.startsWith('http')) return;
+
+    if (NETWORK_FIRST_HOSTS.includes(url.hostname)) {
+        e.respondWith(networkFirst(request));
+    } else {
+        e.respondWith(cacheFirst(request));
+    }
 })
 

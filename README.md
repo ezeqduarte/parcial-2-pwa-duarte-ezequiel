@@ -35,11 +35,11 @@ Realizar una aplicación web que funciona completamente offline.
 - [x] Uso de estrategia de cacheo dinámico
 - [x] Vista ampliada o detalle de artículos (en subpágina) realizando nuevo fetch
 - [x] Uso de async/await por lo menos una vez
-- [ ] Al menos un envío de datos a servidor por POST (por ejemplo API PHP)
+- [x] Al menos un envío de datos a servidor por POST (por ejemplo API PHP)
 - [x] Interacción funcional: si el envío o recepción HTTP falla debería saberlo el usuario, por ejemplo mostrando un mensaje (como un Toast)
 - [x] Uso de biblioteca CSS usando UI mobile (como Materialize) _(con Tailwind; confirmar que sea válido)_
-- [ ] Uso básico de **IndexedDB o Firebase Firestore**
-- [ ] Validación de datos en el back (con fines de testeo)
+- [x] Uso básico de **IndexedDB o Firebase Firestore**
+- [x] Validación de datos en el back (con fines de testeo)
 - [x] Uso combinado de promise y async-await
 - [x] Indicar mediante un mensaje los cambios en la conexión (online/offline)
 
@@ -48,9 +48,36 @@ Realizar una aplicación web que funciona completamente offline.
 - [x] Uso apropiado de GitHub para registro de cambios (commit a commit)
 - [ ] Uso apropiado de convenciones de nomenclatura JS y estilos
 - [ ] Uso de Firebase Auth y Firebase Firestore
-- [ ] Debe haber algún formulario que esté validado
+- [x] Debe haber algún formulario que esté validado
 
 ### Plus
 
 - [ ] Despliegue a entorno productivo (por ejemplo Firebase Hosting o Vercel)
 - [ ] Incluir un login funcional con Firebase Auth y Firebase Firestore
+
+## Configuración de Firebase (reseñas)
+
+Las reseñas de cada película se guardan en **Firebase Firestore** usando su API REST:
+`GET` para listarlas y `POST` para publicar una nueva (ver `reviews.js`).
+
+1. Entrá a la [consola de Firebase](https://console.firebase.google.com) y creá un proyecto.
+2. En **Compilación → Firestore Database**, creá la base de datos (en modo producción).
+3. En la pestaña **Reglas**, pegá el contenido de `firestore.rules` y tocá **Publicar**.
+4. En **Configuración del proyecto → General → Tus apps**, agregá una **app web** y copiá
+   `apiKey` y `projectId` en `firebase-config.js`.
+5. Subí la versión de `STORE` en `serviceWorker.js` para que se actualice la caché.
+
+### Validación en el back
+
+`firestore.rules` valida cada reseña en el servidor: solo acepta los campos `name` (2 a 40
+caracteres), `rating` (entero de 1 a 5), `comment` (10 a 500 caracteres) y `createdAt` (la fecha
+del envío). Si algo no cumple, Firestore responde **403** y no guarda nada.
+
+Para probarlo salteando la validación del formulario, en PowerShell (reemplazá `PROJECT_ID` y `API_KEY`):
+
+```powershell
+$body = '{"fields":{"name":{"stringValue":"A"},"rating":{"integerValue":"9"},"comment":{"stringValue":"corto"},"createdAt":{"timestampValue":"2020-01-01T00:00:00Z"}}}'
+Invoke-RestMethod -Method Post -ContentType 'application/json' -Body $body -Uri 'https://firestore.googleapis.com/v1/projects/PROJECT_ID/databases/(default)/documents/movies/550/reviews?key=API_KEY'
+```
+
+La respuesta esperada es un error `403 PERMISSION_DENIED`.
