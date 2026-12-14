@@ -33,15 +33,15 @@ Realizar una aplicación web que funciona completamente offline.
 Realizar una aplicación web que funciona completamente offline.
 
 - [x] Uso de estrategia de cacheo dinámico
-- [ ] Vista ampliada o detalle de artículos (en subpágina) realizando nuevo fetch _(parcial: hace nuevo fetch, pero en un popup, no en subpágina)_
+- [x] Vista ampliada o detalle de artículos (en subpágina) realizando nuevo fetch
 - [x] Uso de async/await por lo menos una vez
 - [ ] Al menos un envío de datos a servidor por POST (por ejemplo API PHP)
-- [ ] Interacción funcional: si el envío o recepción HTTP falla debería saberlo el usuario, por ejemplo mostrando un mensaje (como un Toast)
+- [x] Interacción funcional: si el envío o recepción HTTP falla debería saberlo el usuario, por ejemplo mostrando un mensaje (como un Toast)
 - [x] Uso de biblioteca CSS usando UI mobile (como Materialize) _(con Tailwind; confirmar que sea válido)_
 - [ ] Uso básico de **IndexedDB o Firebase Firestore**
 - [ ] Validación de datos en el back (con fines de testeo)
 - [x] Uso combinado de promise y async-await
-- [ ] Indicar mediante un mensaje los cambios en la conexión (online/offline)
+- [x] Indicar mediante un mensaje los cambios en la conexión (online/offline)
 
 ### Para llegar al 10
 

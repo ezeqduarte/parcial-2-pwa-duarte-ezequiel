@@ -1,11 +1,14 @@
-const STORE = 'v2.0.0';
+const STORE = 'v2.2.0';
 
 // Archivos necesarios para la carga inicial
 const FILES_LIST = [
     './',
     'index.html',
+    'detail.html',
     'index.css',
+    'common.js',
     'index.js',
+    'detail.js',
     'tailwind.js',
     'tailwind.config.js',
     'manifest.json',
@@ -44,7 +47,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
     console.log("cache dinamica")
     const { request } = e;
-    const cachedResponse = caches.match(request).then(async (response) => {
+
+    // Para las páginas (detail.html?id=123, index.html?view=favorites) se ignora el ?query:
+    // así sirve el HTML precacheado aunque esa URL exacta nunca se haya visitado
+    const matchOptions = request.mode === 'navigate' ? { ignoreSearch: true } : {};
+
+    const cachedResponse = caches.match(request, matchOptions).then(async (response) => {
         if(response) return response;
         
         const newResponse = await fetch(request);
